@@ -1,0 +1,29 @@
+---
+import { EMAIL, GITHUB, LINKEDIN } from '../data/konten';
+import Drip from './Drip.astro';
+const luar = { target: '_blank', rel: 'noopener' };
+---
+<footer class="sec foot" id="kontak"><Drip warna="mint" benih={7} /><div class="wrap">
+  <h2>Ada sistem yang perlu diperiksa atau dibangun?</h2>
+  <p>Kirim email atau sapa saya di LinkedIn.</p>
+  <div class="row">
+    <a class="phys btn mint" href={`mailto:${EMAIL}`}>{EMAIL}</a>
+    <button class="phys btn" id="copy">Salin alamat email</button>
+    <a class="phys btn" id="cv" href="/cv.pdf" download="CV-Muhammad-Diwan-Alfarabi.pdf">Unduh CV (PDF)</a>
+    <a class="phys btn" href={LINKEDIN} {...luar}>LinkedIn</a>
+    <a class="phys btn" href={GITHUB} {...luar}>GitHub</a>
+  </div>
+  <div class="end"><span class="small">© 2026 Muhammad Diwan Alfarabi</span><a class="phys btn" href="#atas">Kembali ke atas</a></div>
+</div><div class="name sign" aria-hidden="true">{[...'Diwan'].map((h) => <span>{h}</span>)}</div></footer>
+<div class="kabar" id="kabar" role="status"></div>
+<style>
+  .foot { container-type: inline-size; background: linear-gradient(var(--color-ink), rgba(13, 11, 33, .3) 62%, rgba(13, 11, 33, .15)), url('/images/hero-latar.webp') 60% 40%/cover; overflow: hidden; isolation: isolate; padding-bottom: 0; }
+  h2 { font-size: clamp(2.3rem, 6vw, 5.8rem); max-width: 14ch; margin-top: 40px; }
+  p { margin: 24px 0 30px; font-size: 1.15rem; color: var(--color-lilac); }
+  .end { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-top: 90px; }
+  .sign { position: static; margin-top: 10px; padding-bottom: .1em; }
+  .sign span { transition: transform .5s var(--pop); }
+  .kabar { position: fixed; left: 50%; bottom: 24px; z-index: 60; width: max-content; max-width: calc(100vw - 32px); padding: 14px 22px; border-radius: 14px; background: var(--color-mint); color: var(--color-ink); font-weight: 700; opacity: 0; transform: translate(-50%, 24px); transition: transform .35s var(--spring), opacity .2s; pointer-events: none; }
+  .kabar.on { opacity: 1; transform: translate(-50%, 0); }
+  @media (hover: hover) { .sign span:hover { transform: translateY(-12%) rotate(-5deg); } }
+</style>

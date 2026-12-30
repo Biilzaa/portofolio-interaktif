@@ -1,0 +1,48 @@
+---
+import { GITHUB, REPO, TONGGAK } from '../data/konten';
+import Drip from './Drip.astro';
+const luar = { target: '_blank', rel: 'noopener' };
+---
+<div class="sec life" id="latar"><Drip warna="iris" benih={11} /><div class="wrap">
+  <div class="top"><h2>Dari Lombok, lewat Jakarta, ke Surabaya</h2><div class="ava"><img src="/images/avatar.webp" alt="Avatar ilustrasi Muhammad Diwan Alfarabi" width="420" height="504" loading="lazy" decoding="async" /></div></div>
+  <div class="road" id="road">
+    <svg class="rel" aria-hidden="true"><path stroke="#2C2758"></path></svg>
+    <div class="isi" id="isijalur"><svg class="rel" aria-hidden="true"><path stroke="#FF7552"></path></svg></div>
+    {TONGGAK.map(([waktu, judul, isi]) => <div class="stop"><span>{waktu}</span><h3>{judul}</h3><p>{isi}</p></div>)}
+  </div>
+</div></div>
+
+<div class="sec git" id="github"><Drip warna="ink" benih={2} /><div class="wrap">
+  <div class="top"><h2>Kode lainnya</h2><p>Tugas kuliah, bootcamp, dan latihan yang menunjukkan apa saja yang sudah saya coba.</p></div>
+  <div class="repos">{REPO.map(([n, d, l]) => <a href={`${GITHUB}/${n}`} {...luar}><b>{n}</b><span>{d}</span><span>{l}</span></a>)}</div>
+  <a class="phys btn dark mt-8" href={`${GITHUB}?tab=repositories`} {...luar}>Lihat semua di GitHub</a>
+</div></div>
+<style>
+  .life { background: var(--color-ink); overflow: hidden; }
+  .life h2 { font-size: clamp(2.2rem, 5.2vw, 5.2rem); }
+  .life .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 300px); gap: 40px; align-items: end; }
+  .ava { border-radius: 44% 56% 52% 48%/54% 46% 54% 46%; overflow: hidden; }
+  .ava img { width: 100%; }
+  .road { position: relative; margin-top: clamp(50px, 7vw, 110px); display: grid; gap: clamp(44px, 6vw, 84px); }
+  .rel { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .rel path { fill: none; stroke-width: 8; stroke-linecap: round; }
+  .isi { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .stop { position: relative; width: min(46%, 520px); padding-left: 52px; }
+  .stop:nth-of-type(3) { margin-left: 46%; } .stop:nth-of-type(4) { margin-left: 22%; } .stop:nth-of-type(5) { margin-left: 52%; }
+  .stop::before { content: ''; position: absolute; left: 8px; top: 7px; width: 20px; height: 20px; border-radius: 50%; background: var(--color-ink); border: 5px solid var(--color-lilac); z-index: 2; transition: transform .5s var(--pop); }
+  .stop.on::before { background: var(--color-mint); border-color: var(--color-mint); transform: scale(1.35); }
+  .stop h3 { margin: 2px 0 8px; } .stop span { color: var(--color-mint); font-weight: 600; } .stop p { color: var(--color-soft); }
+  .git { background: var(--color-mint); color: var(--color-ink); overflow-x: clip; }
+  .git .top { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 28px 60px; align-items: end; }
+  .repos { margin-top: clamp(36px, 5vw, 70px); }
+  .repos a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 110px; gap: 4px 32px; padding: 16px 22px; border-radius: 18px; align-items: baseline; transition: transform .35s var(--spring); }
+  .repos b { font: 700 clamp(1.05rem, 1.6vw, 1.45rem)/1.2 var(--font-display); overflow-wrap: anywhere; }
+  .repos span:last-child { text-align: right; font-weight: 600; }
+  @media (hover: hover) { .repos a:hover { background: var(--color-ink); color: var(--color-mint); transform: translateX(16px); } }
+  @media (max-width: 1000px) { .git .top { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 767px) {
+    .life .top { grid-template-columns: minmax(0, 1fr); } .ava { width: 190px; }
+    .stop:nth-of-type(n) { margin-left: 0; width: auto; } .stop:nth-of-type(odd) { margin-left: 9%; }
+    .repos a { grid-template-columns: minmax(0, 1fr) auto; padding: 14px 8px; } .repos a span:nth-child(2) { grid-column: 1/-1; grid-row: 2; }
+  }
+</style>

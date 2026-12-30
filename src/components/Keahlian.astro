@@ -1,0 +1,36 @@
+---
+import { KEAHLIAN, TUTS } from '../data/konten';
+import Perjalanan from './Perjalanan.astro';
+const [nama, isi, tuju, label, , tab] = KEAHLIAN[0];
+---
+<section id="keahlian">
+  <div class="sec skill" id="skill"><div class="wrap">
+    <div>
+      <h2>Tekan tombolnya</h2>
+      <p class="petunjuk small">Bisa juga lewat keyboard: 1 sampai 9, 0, -, dan =.</p>
+      <div class="read" aria-live="polite"><h3 id="kt">{nama}</h3><p id="kd">{isi}</p><a class="phys btn" id="kl" href={tuju} data-tab={tab}>Lihat di: {label}</a></div>
+    </div>
+    <div class="pad" id="pad" role="group" aria-label="Keahlian">
+      {KEAHLIAN.map(([n, d, h, l, warna, t], i) => <button class="phys key" style={`--f:var(--color-${warna})${warna === 'ink' ? ';color:#fff' : ''}`} aria-pressed={i ? 'false' : 'true'} aria-keyshortcuts={TUTS[i]} data-isi={d} data-href={h} data-label={l} data-tab={t}><kbd aria-hidden="true">{TUTS[i]}</kbd><span>{n}</span></button>)}
+    </div>
+  </div></div>
+  <Perjalanan />
+</section>
+<style>
+  .skill { background: var(--color-iris); color: #fff; overflow-x: clip; }
+  .skill h2 { font-size: clamp(min(2.35rem, 10.5vw), 4.8vw, 4.7rem); }
+  .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(36px, 6vw, 96px); align-items: center; }
+  .petunjuk { margin-top: 18px; }
+  .pad { background: linear-gradient(165deg, #fff, #b9b6d3 42%, #77739a 58%, #d9d6ee); padding: clamp(12px, 1.8vw, 24px); border-radius: 36px; box-shadow: inset 0 2px 0 #fff, 0 14px 0 #2c2199, 0 50px 70px rgba(13, 11, 33, .4); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(8px, 1vw, 14px); transform: perspective(1300px) rotateX(14deg) rotateZ(-3deg); transition: transform .5s var(--spring); }
+  .key { --d: 9px; --e: color-mix(in srgb, var(--f), #000 45%); aspect-ratio: 1/.94; min-height: 64px; border-radius: 18px; padding: 8px; font-size: clamp(min(.78rem, 3.4vw), 1.1vw, 1.04rem); line-height: 1.15; transition-duration: .09s; }
+  .key::before { transition-duration: .09s; }
+  .key::after { box-shadow: inset 0 2px 0 rgba(255, 255, 255, .4); }
+  .key[aria-pressed='true']::after { box-shadow: inset 0 0 0 4px var(--f), inset 0 0 0 7px var(--color-iris); }
+  kbd { position: absolute; left: 14px; top: 11px; font: 600 .72rem var(--font-sans); }
+  .read { margin-top: 34px; min-height: 190px; }
+  .read h3 { color: var(--color-mint); font-size: clamp(1.7rem, 3vw, 2.7rem); }
+  .read p { margin: 12px 0 18px; font-size: 1.12rem; }
+  @media (max-width: 1000px) { .wrap { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 767px) { .pad { transform: none; } .key { aspect-ratio: auto; min-height: 70px; padding: 4px; } }
+  @media not all and (hover: hover) and (min-width: 768px) { .petunjuk, kbd { display: none; } }
+</style>

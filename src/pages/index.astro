@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import Ringkasan from '../components/Ringkasan.astro';
+import Karya from '../components/Karya.astro';
+import Audit from '../components/Audit.astro';
+import Keahlian from '../components/Keahlian.astro';
+import Kontak from '../components/Kontak.astro';
+import ModalGaya from '../components/ModalGaya.astro';
+import Palet from '../components/Palet.astro';
+---
+<Base judul="Muhammad Diwan Alfarabi | Audit TI dan pengembangan aplikasi" deskripsi="Portofolio Muhammad Diwan Alfarabi, mahasiswa Sistem Informasi UIN Sunan Ampel Surabaya. Audit dan tata kelola TI, analisis sistem, serta aplikasi web dan mobile.">
+  <Nav />
+  <main id="isi">
+    <Hero />
+    <Ringkasan />
+    <Karya />
+    <Audit />
+    <Keahlian />
+  </main>
+  <Kontak />
+  <ModalGaya />
+  <Palet />
+</Base>
+<script>
+  import '../scripts/main';
+</script>

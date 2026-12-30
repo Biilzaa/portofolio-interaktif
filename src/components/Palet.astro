@@ -1,0 +1,29 @@
+---
+const ISI = [
+  ['Pos Batas Lintang', 'Proyek', '#game'], ['Apotek SuperApp', 'Proyek', '#apotek'], ['Sistem CPL', 'Proyek', '#cpl'],
+  ['EduTask, papan Kanban', 'Purwarupa', '#purwarupa', 'p0'], ['BookShare', 'Purwarupa', '#purwarupa', 'p1'],
+  ['Lembar kerja audit', 'Bagian', '#audit'], ['Keahlian', 'Bagian', '#keahlian'], ['Perjalanan', 'Bagian', '#latar'], ['Repositori GitHub', 'Bagian', '#github'], ['Kontak', 'Bagian', '#kontak'],
+  ['Mainkan game', 'Aksi', 'main'], ['Bandingkan 10 gaya', 'Aksi', 'gaya'], ['Nyalakan suara', 'Aksi', 'suara'], ['Salin alamat email', 'Aksi', 'email'], ['Unduh CV (PDF)', 'Aksi', 'cv'],
+];
+---
+<dialog class="glass palet" id="palet" aria-label="Lompat cepat">
+  <i class="kilau"></i>
+  <input id="pcari" type="text" placeholder="Cari bagian, proyek, atau aksi" aria-label="Cari bagian, proyek, atau aksi" role="combobox" aria-expanded="true" aria-controls="plist" aria-autocomplete="list" autocomplete="off" spellcheck="false" />
+  <div id="plist" role="listbox" aria-label="Hasil">
+    {ISI.map(([teks, jenis, aksi, tab], i) => <div role="option" id={`o${i}`} aria-selected="false" data-aksi={aksi} data-tab={tab}><span>{teks}</span><small>{jenis}</small></div>)}
+  </div>
+  <p id="pkosong" class="small" hidden>Tidak ada yang cocok.</p>
+</dialog>
+<style>
+  .palet { width: min(560px, calc(100vw - 24px)); margin-top: 12vh; border-radius: 24px; padding: 12px; }
+  .palet::backdrop { background: rgba(13, 11, 33, .45); }
+  input { position: relative; width: 100%; min-height: 54px; padding: 0 16px; font-size: 1.1rem; font-weight: 600; border-radius: 14px; background: rgba(255, 255, 255, .1); }
+  input::placeholder { color: var(--color-soft); }
+  input:focus-visible { outline: 2px solid var(--color-mint); outline-offset: -2px; border-radius: 14px; }
+  #plist { position: relative; margin-top: 10px; max-height: min(52dvh, 430px); overflow-y: auto; overscroll-behavior: contain; }
+  [role='option'] { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 46px; padding: 8px 16px; border-radius: 12px; font-weight: 600; cursor: pointer; }
+  [role='option'][hidden] { display: none; }
+  [role='option'] small { color: var(--color-soft); font-weight: 500; }
+  [aria-selected='true'], [aria-selected='true'] small { background: var(--color-mint); color: var(--color-ink); }
+  p { padding: 14px 16px; }
+</style>

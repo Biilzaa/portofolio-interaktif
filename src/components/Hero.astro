@@ -1,0 +1,43 @@
+---
+import { PITA } from '../data/konten';
+---
+<section class="hero" id="atas">
+  <div class="bg"><img src="/images/hero-latar.webp" alt="" width="1376" height="768" fetchpriority="high" /></div>
+  <h1 class="name" aria-label="Diwan Alfarabi">{[...'Diwan'].map((h) => <span aria-hidden="true">{h}</span>)}</h1>
+  <canvas id="blob" aria-hidden="true"></canvas>
+  <div class="wrap teks">
+    <div>
+      <p class="tag">Mengaudit sistem, lalu ikut membangunnya.</p>
+      <p class="small mt-2.5 max-w-[42ch] text-lilac">Muhammad Diwan Alfarabi, mahasiswa Sistem Informasi UIN Sunan Ampel Surabaya. <span id="hint" class="invisible">Tarik krom cairnya.</span></p>
+    </div>
+    <div class="row"><a class="phys btn mint" href="#proyek">Lihat aplikasi</a><a class="phys btn" href="#audit">Lihat audit</a></div>
+  </div>
+</section>
+<div class="tw" aria-hidden="true"><div class="tape"><div id="tape">{[0, 1, 2, 3].map(() => PITA.map((t) => <><span>{t}</span><i></i></>))}</div></div></div>
+<style>
+  .hero { position: relative; container-type: inline-size; overflow-x: clip; height: 100svh; min-height: 620px; max-height: 1100px; isolation: isolate; background: var(--color-ink); }
+  .bg { position: absolute; inset: 0; z-index: -3; }
+  .bg img { width: 100%; height: 100%; object-fit: cover; }
+  .bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(13, 11, 33, .35), rgba(13, 11, 33, .05) 40%, var(--color-ink) 96%); }
+  .name { top: 46%; transform: translateY(-58%); z-index: -2; }
+  .name span { animation: up 1s var(--spring) both; }
+  .name span:nth-child(2) { animation-delay: .06s; } .name span:nth-child(3) { animation-delay: .12s; }
+  .name span:nth-child(4) { animation-delay: .18s; } .name span:nth-child(5) { animation-delay: .24s; }
+  @keyframes up { from { transform: translateY(60%) rotate(8deg); opacity: 0; } }
+  #blob { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; cursor: grab; touch-action: pan-y; }
+  #blob.hold { cursor: grabbing; }
+  .teks { position: absolute; left: 0; right: 0; bottom: clamp(104px, 15vh, 150px); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: end; pointer-events: none; }
+  .teks a { pointer-events: auto; }
+  .tag { font: 700 clamp(1.3rem, 2.1vw, 1.95rem)/1.18 var(--font-display); letter-spacing: -.02em; max-width: 19ch; }
+  .tw { position: relative; z-index: 6; overflow-x: clip; margin-top: -64px; }
+  .tape { margin: 0 -4vw; transform: rotate(-1.5deg); background: var(--color-coral); color: var(--color-ink); overflow: hidden; box-shadow: 0 14px 30px rgba(13, 11, 33, .35); }
+  .tape div { display: flex; width: max-content; padding: 19px 0; font: 800 clamp(1.1rem, 2vw, 1.7rem)/1 var(--font-display); white-space: nowrap; will-change: transform; }
+  .tape div > * { margin-right: 44px; }
+  .tape i { width: .62em; height: .62em; border-radius: 50%; background: var(--color-ink); align-self: center; }
+  @media (max-width: 767px) {
+    .name { top: 40%; }
+    .teks { grid-template-columns: minmax(0, 1fr); bottom: 92px; gap: 18px; }
+    .teks .btn { flex: 1; }
+    .tw { margin-top: -56px; }
+  }
+</style>

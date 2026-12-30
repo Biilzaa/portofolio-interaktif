@@ -1,0 +1,73 @@
+/* hanya src/ yang dipindai, supaya file HTML lama di folder ini tidak ikut menambah CSS */
+@import 'tailwindcss' source('../');
+
+@font-face { font-family: Syne; src: url('/fonts/syne.woff2') format('woff2'); font-weight: 600 800; font-display: swap; }
+@font-face { font-family: 'Plus Jakarta Sans'; src: url('/fonts/pjs.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+
+/* palet diambil dari pantulan krom: tinta, iris, mint, koral, amber */
+@theme static {
+  --color-ink: #0d0b21; --color-ink2: #1a1738; --color-chalk: #f5f4fa; --color-soft: #c9c6e0;
+  --color-iris: #5546f0; --color-lilac: #cfc8ff; --color-mint: #9effd6; --color-coral: #ff7552;
+  --color-amber: #ffb93d; --color-teal: #063f3c; --color-paper: #f1effb; --color-mute: #4b4770;
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-display: Syne, sans-serif;
+}
+
+:root {
+  --pad: clamp(20px, 5vw, 72px); --gap: clamp(96px, 13vw, 190px);
+  --spring: cubic-bezier(.22, 1, .36, 1); --pop: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 96px; scrollbar-gutter: stable; background: var(--color-ink); }
+  html:has(dialog[open]) { overflow: hidden; }
+  body { font: 400 1.0625rem/1.62 var(--font-sans); color: var(--color-chalk); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+  button { cursor: pointer; touch-action: manipulation; }
+  h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1; letter-spacing: -.03em; text-wrap: balance; }
+  h2 { font-size: clamp(2.35rem, 7.2vw, 7rem); font-weight: 800; line-height: .92; letter-spacing: -.045em; }
+  h3 { font-size: clamp(1.4rem, 2.3vw, 2.1rem); font-weight: 700; line-height: 1.12; }
+  p { text-wrap: pretty; max-width: 58ch; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 8px; }
+}
+
+@layer components {
+  .wrap { max-width: 1440px; margin-inline: auto; padding-inline: var(--pad); position: relative; }
+  .sec { position: relative; padding-block: var(--gap); }
+  .small { font-size: .9rem; line-height: 1.5; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  /* Benda fisik: ::before tebalnya, ::after mukanya. Saat ditekan keduanya hanya bergeser, tanpa menggambar ulang bayangan. */
+  .phys { --f: var(--color-chalk); --e: #8f8bb0; --d: 5px; position: relative; isolation: isolate; border-radius: 14px; color: var(--color-ink); font-weight: 700; transition: transform .12s; }
+  .phys::before, .phys::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .phys::before { z-index: -2; background: var(--e); transform: translateY(var(--d)); transition: transform .12s; }
+  .phys::after { z-index: -1; background: var(--f); }
+  .phys:active, .phys[aria-pressed='true'], .phys.down { transform: translateY(var(--d)); }
+  .phys:active::before, .phys[aria-pressed='true']::before, .phys.down::before { transform: none; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 12px 24px; text-align: center; }
+  .btn.mint { --f: var(--color-mint); --e: #3fa07b; }
+  .btn.dark { --f: var(--color-ink); --e: #06050f; color: var(--color-chalk); }
+
+  /* kaca: hanya navbar, modal 10 gaya, dan palet perintah */
+  .glass { color: var(--color-chalk); background: rgba(13, 11, 33, .74); -webkit-backdrop-filter: blur(18px) saturate(1.7); backdrop-filter: blur(18px) saturate(1.7); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .34), inset 0 -1px 0 rgba(255, 255, 255, .08), inset 0 0 0 1px rgba(255, 255, 255, .07), 0 12px 30px rgba(13, 11, 33, .35); }
+  .kilau { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+  .kilau::before { content: ''; position: absolute; left: -130px; top: -130px; width: 260px; height: 260px; background: radial-gradient(closest-side, rgba(255, 255, 255, .2), transparent); opacity: 0; transform: translate(var(--gx, 0), var(--gy, 0)); transition: opacity .3s; }
+
+  .name { position: absolute; left: 0; right: 0; font: 800 18.4cqw/.8 var(--font-display); letter-spacing: -.05em; text-align: center; white-space: nowrap; user-select: none; }
+  .name span { display: inline-block; padding: .06em .02em; color: transparent; background: linear-gradient(#fff 12%, #cfc8ff 58%, #7d70ff 96%); -webkit-background-clip: text; background-clip: text; }
+
+  dialog { margin: auto; color: #fff; background: none; }
+  dialog::backdrop { background: rgba(13, 11, 33, .86); }
+  dialog[open] { animation: zin .35s var(--pop); }
+}
+@keyframes zin { from { transform: scale(.94); opacity: 0; } }
+
+@media (hover: hover) {
+  .phys:not(:active, [aria-pressed='true'], .down):hover { transform: translateY(2px); }
+  .phys:not(:active, [aria-pressed='true'], .down):hover::before { transform: translateY(calc(var(--d) - 2px)); }
+  .glass:hover > .kilau::before { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}

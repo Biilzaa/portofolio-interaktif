@@ -1,0 +1,18 @@
+---
+// Tepi krom meleleh antar bagian, bentuknya dihitung saat build.
+const { warna, benih } = Astro.props as { warna: string; benih: number };
+let q = benih;
+const acak = () => (q = (q * 16807) % 2147483647) / 2147483647;
+for (let i = 0; i < 5; i++) acak();
+let x = 0, d = 'M0 0V26';
+while (x < 1440) {
+  const w = 46 + acak() * 62, g = 36 + acak() * 70, h = 40 + acak() * 100, r = w / 2;
+  const n = (v: number) => +v.toFixed(1);
+  d += `Q${n(x)} 40 ${n(x + g / 2)} 40T${n(x + g)} 52V${n(h)}a${n(r)} ${n(r)} 0 0 0 ${n(w)} 0V52Q${n(x + g + w)} 40 ${n(x + g + w + 14)} 40`;
+  x += g + w + 14;
+}
+---
+<svg class="drip" viewBox="0 0 1440 190" preserveAspectRatio="none" aria-hidden="true"><path d={`${d}V0Z`} fill={`var(--color-${warna})`}></path></svg>
+<style>
+  .drip { position: absolute; inset: -1px 0 auto; width: 100%; height: clamp(70px, 10vw, 150px); z-index: 3; pointer-events: none; transform-origin: top; }
+</style>

@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.astro/
+uji-hasil/
+
+# versi lama, tidak dipakai website ini (sebagian memuat nomor HP)
+/index.html
+/portfolio.html
+/portfolio_interaktif.html
+/portfolio_interaktif_sumber/
+/scripts/ekstrak-aset.mjs
+/DESIGN.md
+/css/
+/js/
+/vendor/
+/Stich Ref/
+*.figcraft

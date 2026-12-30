@@ -1,0 +1,74 @@
+---
+import { BUKU, KOLOM, TUGAS } from '../data/konten';
+import Drip from './Drip.astro';
+---
+<div class="sec proto" id="purwarupa"><Drip warna="ink" benih={8} />
+  <div class="giant" id="giant" aria-hidden="true">Geser saja</div>
+  <div class="wrap isi">
+    <div class="kepala">
+      <h3>Purwarupa &amp; UI/UX</h3>
+      <div class="pilih" role="tablist" aria-label="Purwarupa">
+        <button role="tab" id="p0" aria-controls="pp0" aria-selected="true">EduTask</button>
+        <button role="tab" id="p1" aria-controls="pp1" aria-selected="false" tabindex="-1">BookShare</button>
+      </div>
+    </div>
+
+    <div class="board" role="tabpanel" id="pp0" aria-labelledby="p0">
+      <h4>EduTask, papan tugas mahasiswa</h4>
+      <p>Purwarupa 2025. Saya merumuskan alur kerja Kanban untuk aplikasi manajemen tugas. Coba pindahkan kartunya.</p>
+      <div class="kan" id="kan">
+        {KOLOM.map((k, c) => (
+          <div class="col">
+            <h5><span>{k}</span><span class="jml">{TUGAS.filter((t) => t[1] === c).length}</span></h5>
+            {TUGAS.filter((t) => t[1] === c).map(([nama, , warna]) => <div class="task" style={`background:${warna}`}><span>{nama}</span><button></button></div>)}
+          </div>
+        ))}
+      </div>
+      <p class="small" id="kansay" aria-live="polite">Seret kartu dengan mouse, geser ke kanan atau kiri di HP, atau pakai tombol di dalamnya.</p>
+    </div>
+
+    <div class="buku" role="tabpanel" id="pp1" aria-labelledby="p1" hidden>
+      <div class="phone">
+        <strong class="merek">BookShare</strong>
+        <div class="seg" id="seg"><button aria-pressed="true">Tukar</button><button aria-pressed="false">Donasi</button></div>
+        {BUKU.map((daftar, i) => <div class="daftar" hidden={i > 0}>{daftar.map(([judul, isi, warna]) => (
+          <div class="book"><svg viewBox="0 0 52 70" aria-hidden="true"><rect width="52" height="70" fill={warna}></rect><path d="M6 0v70" stroke="#fff" stroke-opacity=".3" stroke-width="2"></path><path d="M15 16h28M15 24h18" stroke="#fff" stroke-width="3"></path><circle cx="29" cy="49" r="9" fill="#fff" fill-opacity=".25"></circle></svg><span><b>{judul}</b>{isi}</span></div>
+        ))}</div>)}
+      </div>
+      <div><h4>BookShare, tukar dan donasi buku</h4><p class="mt-4">Desain UI/UX 2026 di Figma. Layar di samping teks ini adalah ilustrasi konsep yang dibuat ulang untuk halaman ini.</p></div>
+    </div>
+  </div>
+</div>
+<style>
+  .proto { background: var(--color-coral); color: var(--color-ink); overflow: hidden; }
+  .giant { font: 800 24vw/.8 var(--font-display); letter-spacing: -.06em; color: #ff8f6f; white-space: nowrap; position: absolute; left: -1vw; top: calc(var(--gap) * .62); user-select: none; }
+  .isi { margin-top: clamp(40px, 9vw, 140px); }
+  .kepala { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 32px; }
+  .kepala h3 { font-size: clamp(2.2rem, 5.2vw, 5rem); font-weight: 800; line-height: .95; letter-spacing: -.045em; }
+  h4 { font-size: clamp(1.4rem, 2.3vw, 2.1rem); font-weight: 700; line-height: 1.12; }
+  .pilih { display: flex; gap: 4px; padding: 5px; border-radius: 16px; background: var(--color-ink); color: #fff; }
+  .pilih button { min-height: 46px; padding: 8px 20px; border-radius: 12px; font-weight: 700; }
+  .pilih [aria-selected='true'] { background: var(--color-mint); color: var(--color-ink); }
+  .board { background: var(--color-ink); color: #fff; border-radius: 32px; padding: clamp(18px, 2.4vw, 34px); box-shadow: 0 12px 0 #b8452a; }
+  .board p { margin-top: 10px; color: var(--color-soft); }
+  .kan { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
+  .col { background: var(--color-ink2); border-radius: 20px; padding: 12px; min-height: 330px; }
+  .col.over { box-shadow: inset 0 0 0 3px var(--color-mint); }
+  h5 { display: flex; justify-content: space-between; padding: 6px 6px 14px; font: 700 1rem var(--font-display); }
+  .task { border-radius: 14px; padding: 13px 14px; margin-bottom: 9px; color: var(--color-ink); font-weight: 600; font-size: .95rem; line-height: 1.35; cursor: grab; user-select: none; touch-action: pan-y; position: relative; box-shadow: 0 4px 0 rgba(0, 0, 0, .35); }
+  .task.hold { cursor: grabbing; z-index: 20; pointer-events: none; }
+  .task button { display: block; margin-top: 4px; min-height: 44px; font-size: .86rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .buku:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(36px, 6vw, 90px); align-items: center; }
+  .phone { width: min(100%, 310px); margin-inline: auto; transform: rotate(2.4deg); background: #fff; border: 10px solid var(--color-ink); border-radius: 42px; padding: 22px 16px; box-shadow: 0 26px 50px rgba(100, 25, 5, .4); }
+  .merek { font: 800 1.5rem var(--font-display); }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--color-paper); border-radius: 14px; padding: 5px; margin: 14px 0; }
+  .seg button { min-height: 44px; border-radius: 10px; font-weight: 700; }
+  .seg [aria-pressed='true'] { background: var(--color-iris); color: #fff; }
+  .book { display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: center; background: var(--color-paper); padding: 10px; border-radius: 14px; margin-top: 8px; font-size: .88rem; line-height: 1.35; color: var(--color-mute); }
+  .book b { display: block; color: var(--color-ink); }
+  .book svg { width: 52px; border-radius: 5px; }
+  @media (max-width: 767px) {
+    .kan, .buku:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+    .col { min-height: 0; }
+  }
+</style>

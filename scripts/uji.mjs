@@ -1,0 +1,180 @@
+// Uji hasil build di Chrome: npm run build && npm test. Tangkapan layar masuk ke uji-hasil/.
+import { createServer } from 'node:http';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { extname } from 'node:path';
+import { gzipSync } from 'node:zlib';
+import { chromium } from 'playwright-core';
+
+const dist = new URL('../dist/', import.meta.url), hasil = new URL('../uji-hasil/', import.meta.url);
+mkdirSync(hasil, { recursive: true });
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.woff2': 'font/woff2', '.pdf': 'application/pdf' };
+const server = createServer((q, s) => {
+  const f = new URL('.' + (q.url === '/' ? '/index.html' : q.url.split('?')[0]), dist);
+  if (!existsSync(f)) return s.writeHead(404).end();
+  const teks = /html|js|css/.test(extname(f.pathname)), isi = teks ? gzipSync(readFileSync(f)) : readFileSync(f);
+  s.writeHead(200, { 'content-type': MIME[extname(f.pathname)] ?? '', 'content-length': isi.length, ...(teks && { 'content-encoding': 'gzip' }) }).end(q.method === 'HEAD' ? undefined : isi);
+}).listen(0);
+const url = `http://localhost:${server.address().port}/`;
+
+let gagal = 0;
+const ok = (n, v, info = '') => { if (!v) gagal++; console.log(v ? 'OK   ' : 'GAGAL', n, info); };
+const b = await chromium.launch({ channel: 'chrome' });
+const buka = async (o = {}) => {
+  const c = await b.newContext({ viewport: { width: 1440, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'], ...o });
+  // clipboard dipakai bersama semua tab, jadi catat salinan per halaman
+  await c.addInitScript(() => { const asli = navigator.clipboard.writeText.bind(navigator.clipboard); navigator.clipboard.writeText = (t) => { window.disalin = t; return asli(t); }; });
+  const p = await c.newPage();
+  p.on('pageerror', (e) => ok('error halaman', false, e.message));
+  p.muat = [];
+  p.on('requestfinished', (r) => p.muat.push([r.url().replace(url, '/'), r.sizes().then((u) => u.responseBodySize)]));
+  await p.goto(url, { waitUntil: 'networkidle' });
+  return p;
+};
+const HP = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 };
+const ke = async (p, s) => { await p.locator(s).evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await p.waitForTimeout(350); };
+const sampai = (p, f, a) => p.waitForFunction(f, a, { timeout: 8000 }).then(() => true, () => false);
+const teks = (p, s) => p.locator(s).innerText();
+
+const UJI = {
+  async muatan() {
+    await Promise.all([['desktop', {}], ['hp', HP]].map(async ([n, o]) => {
+      const p = await buka(o); await p.waitForSelector('#blob[data-gpu]'); await p.waitForLoadState('networkidle');
+      const muat = await Promise.all(p.muat.map(async ([u, s]) => [u, await s])), kb = (f) => muat.filter(([u]) => f(u)).reduce((a, [, s]) => a + s, 0) / 1024;
+      ok(`muatan awal ${n} < 150 KB`, kb(() => true) < 150 && kb((u) => /woff/.test(u)) > 60, `${kb(() => true).toFixed(1)} KB (HTML ${kb((u) => u === '/').toFixed(1)}, CSS ${kb((u) => /css/.test(u)).toFixed(1)}, JS ${kb((u) => /\.js/.test(u)).toFixed(1)}, font ${kb((u) => /woff/.test(u)).toFixed(1)}, gambar ${kb((u) => /webp/.test(u)).toFixed(1)}) ${p.muat.filter(([u]) => /webp/.test(u)).map(([u]) => u)}`);
+      ok(`gambar opt belum dimuat ${n}`, !p.muat.some(([u]) => /opt\d/.test(u)));
+      ok(`tanpa base64 gambar atau font ${n}`, !/data:(image\/webp|font)/.test(await p.content()));
+    }));
+  },
+  async lebar() {
+    await Promise.all([390, 768, 1024, 1440].map(async (w) => {
+      const p = await buka(w === 390 ? HP : { viewport: { width: w, height: 900 } });
+      const h = await p.evaluate(() => document.documentElement.scrollHeight);
+      for (let y = 0, i = 0; y < h; y += 780, i++) { await p.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), y); await p.waitForTimeout(220); await p.screenshot({ path: new URL(`${w}-${String(i).padStart(2, '0')}.png`, hasil).pathname.slice(1).replaceAll('%20', ' ') }); }
+      const r = await p.evaluate(() => ({ lebih: document.documentElement.scrollWidth - document.documentElement.clientWidth, inner: innerWidth, rusak: [...document.images].filter((i) => i.offsetParent && !(i.complete && i.naturalWidth)).map((i) => i.src), kecil: [...document.querySelectorAll('button,a.btn')].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 43).map((e) => e.outerHTML.slice(0, 60)), nama: [...document.querySelectorAll('.name')].every((n) => { const s = [...n.children].map((e) => e.getBoundingClientRect()); return s[0].left >= 0 && s.at(-1).right <= document.documentElement.clientWidth; }) }));
+      ok(`lebar ${w}`, r.lebih <= 0 && r.inner === w && !r.rusak.length && !r.kecil.length && r.nama, JSON.stringify(r));
+    }));
+  },
+  async webgl() {
+    const [d, m, r] = await Promise.all([buka({ deviceScaleFactor: 2 }), buka(HP), buka({ reducedMotion: 'reduce' })]);
+    await Promise.all([d, m, r].map((p) => p.waitForSelector('#blob[data-gpu]')));
+    const g = (p, k) => p.locator('#blob').getAttribute(k);
+    ok('blob HP 24 langkah, DPR maks 1', /^24 (1|0)/.test(await g(m, 'data-gpu')), await g(m, 'data-gpu'));
+    ok('blob desktop DPR maks 1.25', +(await g(d, 'data-gpu')).split(' ')[1] <= 1.25, await g(d, 'data-gpu'));
+    ok('blob gerak dikurangi: tanpa loop', (await g(r, 'data-jalan')) === null);
+    ok('gerak dikurangi: teks terbaca', await r.evaluate(() => [...document.querySelectorAll('#lit span')].every((s) => s.classList.contains('on'))));
+    await d.evaluate(() => scrollTo({ top: 3000, behavior: 'instant' })); 
+    ok('blob berhenti di luar layar', await sampai(d, (v) => document.querySelector('#blob').dataset.jalan === v, 'false'));
+    await d.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); 
+    ok('blob jalan lagi', await sampai(d, (v) => document.querySelector('#blob').dataset.jalan === v, 'true'));
+    await d.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+    ok('blob berhenti saat tab tersembunyi', (await g(d, 'data-jalan')) === 'false');
+  },
+  async gulir() {
+    const p = await buka();
+    const n = await p.evaluate(async () => {
+      let c = 0; const asli = Element.prototype.getBoundingClientRect;
+      Element.prototype.getBoundingClientRect = function () { c++; return asli.call(this); };
+      const t = []; let l = performance.now();
+      for (let y = 0; y < 9000; y += 90) { scrollTo({ top: y, behavior: 'instant' }); await new Promise(requestAnimationFrame); const k = performance.now(); t.push(k - l); l = k; }
+      Element.prototype.getBoundingClientRect = asli;
+      return { c, p95: +t.sort((a, b) => a - b)[95].toFixed(1) };
+    });
+    ok('getBoundingClientRect selama gulir', n.c < 40, JSON.stringify(n));
+    for (const [s, t] of [['#proyek', 'Karya'], ['#audit', 'Audit'], ['#skill', 'Keahlian'], ['#latar', 'Perjalanan'], ['#kontak', 'Kontak']]) {
+      await p.locator(s).evaluate((e) => scrollTo({ top: e.getBoundingClientRect().top + scrollY - 100, behavior: 'instant' })); await p.waitForTimeout(250);
+      const kini = await p.locator('#tautan [aria-current]').allInnerTexts();
+      ok(`navigasi aktif ${t}`, kini.length === 1 && kini[0] === t, String(kini));
+    }
+  },
+  async karya() {
+    const p = await buka();
+    await p.route('**/pos-batas-lintang/**', (r) => r.fulfill({ contentType: 'text/html', body: 'game' }));
+    await p.keyboard.press('Control+k'); await p.keyboard.type('apotek'); await p.keyboard.press('Enter'); await p.waitForTimeout(1500); await p.click('#bukagaya', { timeout: 5000 }); await p.waitForTimeout(900);
+    ok('modal gaya terbuka, gambar baru dimuat', await p.locator('#gaya').evaluate((d) => d.open) && p.muat.some(([u]) => /opt\d/.test(u)));
+    await p.screenshot({ path: 'uji-hasil/modal.png' });
+    await p.click('#cx'); await p.waitForTimeout(900); ok('tombol karusel', (await teks(p, '#cn')) === 'Gelap Zamrud');
+    await p.focus('#car'); await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(900); ok('panah karusel', (await teks(p, '#cn')) === 'Apotek Pop');
+    const k = await p.locator('#car').boundingBox(), cy = k.y + k.height / 2, cx = k.x + k.width / 2;
+    await p.mouse.move(cx, cy); await p.mouse.down(); await p.mouse.move(cx - 500, cy, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(900);
+    ok('geser karusel', (await teks(p, '#cn')) !== 'Apotek Pop', await teks(p, '#cn'));
+    await p.mouse.click(cx, cy); await p.waitForTimeout(300); ok('perbesar dari karusel', await p.locator('#zoom').evaluate((d) => d.open));
+    await p.keyboard.press('Escape'); await p.keyboard.press('Escape');
+    ok('Esc menutup, fokus kembali', await p.evaluate(() => !document.querySelector('dialog[open]') && document.activeElement?.id === 'bukagaya'));
+    await p.locator('[data-zoom="Kasir di tablet"]').click({ position: { x: 60, y: 60 } }); ok('perbesar proyek', await p.locator('#zisi img').isVisible()); await p.click('#zoom [data-tutup]');
+    await p.keyboard.press('Control+k'); await p.keyboard.type('mainkan'); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
+    ok('palet menjalankan game', (await p.locator('#stage iframe').count()) === 1);
+  },
+  async palet() {
+    const p = await buka();
+    await p.keyboard.press('Control+k'); await p.waitForTimeout(400); await p.screenshot({ path: 'uji-hasil/palet.png' });
+    await p.keyboard.press('ArrowDown'); ok('palet panah', (await p.locator('#plist [aria-selected=true] span').innerText()) === 'Apotek SuperApp');
+    await p.keyboard.press('Enter'); await p.waitForTimeout(1500);
+    const t = await p.locator('#apotek').boundingBox(); ok('lompat ke Apotek', Math.abs(t.y - 104) < 8, String(t.y));
+    await p.keyboard.press('Control+k'); await p.keyboard.type('zzz'); ok('palet kosong', await p.locator('#pkosong').isVisible()); await p.keyboard.press('Enter');
+    await p.keyboard.press('Escape'); ok('Esc menutup palet', !(await p.locator('#palet').evaluate((d) => d.open)));
+    await p.click('#bukapalet'); await p.keyboard.type('bookshare'); await p.keyboard.press('Enter'); await p.waitForTimeout(300); ok('palet membuka BookShare', await p.locator('#pp1').isVisible());
+    await p.locator('#seg button').nth(1).click(); ok('BookShare donasi', await p.getByText('Kamus Bahasa Arab').isVisible());
+    await p.keyboard.press('Control+k'); await p.keyboard.type('unduh'); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
+    if (!existsSync(new URL('cv.pdf', dist))) ok('CV belum ada: pesan ramah', /belum diunggah/.test(await teks(p, '#kabar')) && p.url().startsWith(url));
+    await p.route('**/cv.pdf', (r) => r.fulfill({ contentType: 'application/pdf', body: '%PDF' }));
+    const [u] = await Promise.all([p.waitForEvent('download', { timeout: 5000 }).catch(() => null), p.locator('#cv').click()]); ok('CV ada: terunduh', !!u, u?.suggestedFilename());
+    await p.click('#copy'); await p.waitForTimeout(200); ok('salin email', (await p.evaluate(() => window.disalin)).includes('@') && /tersalin/.test(await teks(p, '#kabar')));
+    ok('suara awalnya mati', /Mati/.test(await teks(p, '#suara'))); await p.click('#suara'); ok('suara nyala', /Nyala/.test(await teks(p, '#suara')) && (await p.locator('#suara').getAttribute('aria-pressed')) === 'true');
+    await p.locator('.key').nth(3).click(); await p.click('#suara'); ok('suara mati lagi', /Mati/.test(await teks(p, '#suara')));
+  },
+  async audit() {
+    const p = await buka();
+    await ke(p, '#mx'); await p.click('#mx [data-x="5"][data-y="5"]'); ok('matriks', (await teks(p, '#mxout')).startsWith('Risiko ekstrem, skor 25'));
+    await p.focus('#t0'); await p.keyboard.press('ArrowDown'); ok('progres 2/3', /2\/3/.test(await teks(p, '#maju'))); await p.locator('#dom button').nth(3).click(); ok('COBIT', /Deliver/.test(await teks(p, '#domout')));
+    await p.keyboard.press('Shift+Tab'); await p.click('#t2'); await p.fill('#jam', '9'); ok('SLA', /Melewati/.test(await teks(p, '#slaout'))); ok('progres 3/3', /3\/3/.test(await teks(p, '#maju')));
+    await p.click('#salinsim'); await p.waitForTimeout(200); const s = await p.evaluate(() => window.disalin);
+    ok('salin simulasi', /dampak 5/.test(s) && /Deliver/.test(s) && /9 jam/.test(s), '\n' + s);
+  },
+  async pad() {
+    const p = await buka();
+    await p.keyboard.press('5'); ok('pad diam saat di luar layar', (await p.locator('#kt').textContent()) === 'COBIT 2019');
+    await ke(p, '#pad'); await p.keyboard.down('0'); ok('tombol 0 tertekan', (await teks(p, '#kt')) === 'Flutter' && (await p.locator('.key.down').count()) === 1);
+    await p.keyboard.up('0'); ok('tombol dilepas', !(await p.locator('.key.down').count()));
+    for (const [k, n] of [['-', 'Figma'], ['=', 'AWS'], ['6', 'React Native']]) { await p.keyboard.press(k); ok(`tombol ${k}`, (await teks(p, '#kt')) === n); }
+    await p.keyboard.press('-'); await p.click('#kl'); await p.waitForTimeout(1200); ok('Figma menuju BookShare', await p.locator('#pp1').isVisible());
+  },
+  async stiker() {
+    const p = await buka(); await ke(p, '#stk');
+    const kotak = () => p.evaluate(() => [...document.querySelectorAll('.stk')].map((e) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }));
+    const awal = await kotak(), [a, c] = awal, gulir0 = await p.evaluate(() => scrollY);
+    await p.mouse.move(...a); await p.mouse.down(); await p.mouse.move(a[0] + (c[0] - a[0]) * .8, a[1], { steps: 25 }); await p.waitForTimeout(100);
+    const seret = await kotak(); ok('stiker saling mendorong', Math.hypot(seret[1][0] - c[0], seret[1][1] - c[1]) > 20, String(seret[1])); await p.mouse.up(); await p.waitForTimeout(800);
+    const s = (await kotak())[0], t = await p.locator('#acak').boundingBox();
+    await p.mouse.move(...s); await p.mouse.down(); await p.mouse.move(t.x + t.width / 2, t.y + 10, { steps: 15 }); await p.waitForTimeout(150); await p.mouse.up();
+    ok('stiker tidak menutupi tombol', await p.evaluate(() => { const r = document.querySelector('#acak').getBoundingClientRect(); return !!document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('#acak'); }));
+    await p.click('#acak'); await p.waitForTimeout(3000);
+    ok('acak: tetap di area', await p.evaluate(() => { const a = document.querySelector('.story').getBoundingClientRect(); return [...document.querySelectorAll('.stk')].every((e) => { const r = e.getBoundingClientRect(); return r.left > a.left - 20 && r.right < a.right + 20 && r.top > a.top && r.bottom < a.bottom + 25; }); }));
+    await p.click('#rapikan'); await sampai(p, () => [...document.querySelectorAll('.stk')].every((e) => e.style.transform.startsWith('translate(0px, 0px)'))); const akhir = await kotak(), geser = (await p.evaluate(() => scrollY)) - gulir0;
+    ok('rapikan', akhir.every((k, i) => Math.hypot(k[0] - awal[i][0], k[1] + geser - awal[i][1]) < 2));
+  },
+  async kanban() {
+    const p = await buka(); await ke(p, '#kan');
+    const jml = (q) => q.locator('.jml').allInnerTexts().then(String);
+    const t = await p.locator('.col').nth(0).locator('.task').first().boundingBox(), k = await p.locator('.col').nth(2).boundingBox();
+    await p.mouse.move(t.x + 40, t.y + 16); await p.mouse.down(); await p.mouse.move(k.x + 60, k.y + 200, { steps: 8 }); await p.mouse.up(); ok('seret mouse', (await jml(p)) === '1,2,2', await jml(p));
+    for (const c of [0, 1, 1, 1]) await p.locator('.col').nth(c).locator('.task button').first().click();
+    ok('semua selesai', (await jml(p)) === '0,0,5' && /Semua tugas selesai/.test(await teks(p, '#kansay')));
+    const m = await buka(HP); await ke(m, '.col >> nth=0'); const cdp = await m.context().newCDPSession(m), s = await m.locator('.task').first().boundingBox();
+    const sentuh = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+    const geser = async (dx, dy) => { await sentuh('touchStart', s.x + 40, s.y + 14); for (let i = 1; i <= 8; i++) { await sentuh('touchMove', s.x + 40 + (dx * i) / 8, s.y + 14 + (dy * i) / 8); await m.waitForTimeout(16); } await sentuh('touchEnd'); await m.waitForTimeout(400); };
+    await geser(120, 0); ok('geser jari di HP', (await jml(m)) === '1,3,1', await jml(m));
+    const y0 = await m.evaluate(() => scrollY); await geser(0, -200); ok('gulir vertikal di atas kartu tetap jalan', (await m.evaluate(() => scrollY)) > y0 + 50 && (await jml(m)) === '1,3,1');
+    await m.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await m.click('#menu'); ok('menu HP', await m.locator('#tautan').isVisible()); await m.screenshot({ path: 'uji-hasil/menu.png' }); await m.click('#tautan a >> nth=1'); ok('menu HP menutup', !(await m.locator('#tautan').isVisible()));
+    await ke(m, '#bukagaya'); await m.tap('#bukagaya'); await m.waitForTimeout(900); await m.screenshot({ path: 'uji-hasil/modal-hp.png' });
+  },
+};
+
+const pilih = process.argv.slice(2);
+// tiga jalur saja, supaya uji tidak saling berebut CPU
+const antre = Object.entries(UJI).filter(([n]) => !pilih.length || pilih.includes(n));
+const jalur = async () => { for (let u; (u = antre.shift()); ) await u[1]().catch((e) => ok(u[0], false, e.message.slice(0, 400))); };
+await Promise.all([jalur(), jalur(), jalur()]);
+await b.close();
+server.close();
+console.log(gagal ? `${gagal} gagal` : 'Semua lolos');
+process.exit(gagal ? 1 : 0);

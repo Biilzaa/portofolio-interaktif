@@ -1,0 +1,23 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { defineConfig } from 'astro/config';
+import tailwindcss from '@tailwindcss/vite';
+
+// Rakit hasil build jadi satu HTML yang bisa dibuka dengan sekali klik, tanpa server.
+const satuFile = {
+  name: 'satu-file',
+  hooks: {
+    'astro:build:done': ({ dir }) => {
+      const baca = (p, enc) => readFileSync(new URL('.' + p, dir), enc);
+      const MIME = { webp: 'image/webp', woff2: 'font/woff2' };
+      const html = baca('/index.html', 'utf8')
+        .replace(/<link rel="preload"[^>]*>/g, '')
+        .replace(/<link rel="stylesheet" href="([^"]+)"[^>]*>/g, (_, p) => `<style>${baca(p, 'utf8')}</style>`)
+        .replace(/<script type="module" src="([^"]+)"><\/script>/g, (_, p) => `<script type="module">${baca(p, 'utf8').replaceAll('</script', '<\\/script')}</script>`)
+        .replace(/\/(?:images|fonts)\/[\w-]+\.(webp|woff2)/g, (p, ext) => `data:${MIME[ext]};base64,${baca(p, 'base64')}`);
+      if (/_astro\//.test(html)) throw new Error('Masih ada berkas terpisah di satu file');
+      writeFileSync(new URL('./Portofolio-Diwan.html', import.meta.url), html);
+    },
+  },
+};
+
+export default defineConfig({ integrations: [satuFile], vite: { plugins: [tailwindcss()] } });
