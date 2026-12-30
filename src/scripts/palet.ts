@@ -1,5 +1,5 @@
 import { $, $$ } from './dom';
-import { buka, bukaGaya } from './dialog';
+import { buka } from './dialog';
 import { lompat } from './gulir';
 import { gantiSuara } from './suara';
 import { pilihTab } from './tab';
@@ -25,7 +25,6 @@ const jalankan = (o?: HTMLElement) => {
   palet.close();
   if (a[0] === '#') { if (o.dataset.tab) pilihTab(o.dataset.tab); lompat(a); }
   else if (a === 'main') { lompat('#game'); document.querySelector<HTMLElement>('#play')?.click(); }
-  else if (a === 'gaya') bukaGaya();
   else if (a === 'suara') gantiSuara();
   else $(a === 'email' ? '#copy' : '#cv').click();
 };

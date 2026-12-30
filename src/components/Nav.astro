@@ -5,7 +5,7 @@ import { NAV } from '../data/konten';
 <header class="nav glass" id="nav">
   <i class="kilau"></i>
   <a class="brand" href="#atas" aria-label="Diwan Alfarabi, ke atas">
-    <svg width="40" height="40" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#9EFFD6"></rect><circle class="eye" cx="12.5" cy="18" r="4.6" fill="#0D0B21"></circle><circle class="eye" cx="23.5" cy="18" r="4.6" fill="#0D0B21"></circle><g class="pupil"><circle cx="12.5" cy="18" r="1.9" fill="#fff"></circle><circle cx="23.5" cy="18" r="1.9" fill="#fff"></circle></g></svg>
+    <svg width="40" height="40" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#9EFFD6"></rect><rect x="5" y="8" width="26" height="19" rx="7" fill="#0D0B21"></rect><g class="pupil" fill="#9EFFD6"><circle class="eye" cx="13" cy="18" r="3"></circle><circle class="eye" cx="23" cy="18" r="3"></circle></g></svg>
   </a>
   <nav id="tautan" aria-label="Utama"><i id="pil"></i>{NAV.map(([id, teks]) => <a href={`#${id}`}>{teks}</a>)}</nav>
   <button class="alat" id="suara" aria-pressed="false" aria-label="Suara">

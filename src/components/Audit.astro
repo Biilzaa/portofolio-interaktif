@@ -4,14 +4,14 @@ import { AUDIT } from '../data/konten';
 <div class="latar"><section class="sec audit" id="audit"><div class="wrap">
   <h2>Proyek audit TI</h2>
   <div class="daftar-audit">
-    {AUDIT.map(([id, judul, isi, acuan, tahun]) => <article id={id}><h3>{judul}</h3><p>{isi}</p><p class="acuan">{acuan}{tahun && <><br />{tahun}</>}</p></article>)}
+    {AUDIT.map(([id, judul, isi, acuan, tahun]) => <article id={id} class="miring"><h3>{judul}</h3><p>{isi}</p><p class="acuan">{acuan}{tahun && <><br />{tahun}</>}</p></article>)}
   </div>
 </div></section></div>
 <style>
   .latar { background: linear-gradient(var(--color-coral) 50%, var(--color-iris) 50%); }
   .audit { background: var(--color-paper); color: var(--color-ink); border-radius: clamp(36px, 5vw, 72px); --kontur: var(--color-iris); --tebal: .2; }
   .daftar-audit { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); margin-top: clamp(36px, 4.5vw, 64px); }
-  article { display: flex; flex-direction: column; gap: 16px; padding: clamp(24px, 2.4vw, 36px); border-radius: 28px; rotate: var(--r); box-shadow: 0 10px 0 rgba(13, 11, 33, .16); transition: rotate .5s var(--spring), translate .5s var(--spring); }
+  article { display: flex; flex-direction: column; gap: 16px; padding: clamp(24px, 2.4vw, 36px); border-radius: 28px; rotate: var(--r); box-shadow: 0 10px 0 rgba(13, 11, 33, .16); transition: rotate .5s var(--spring), translate .5s var(--spring), transform .35s var(--spring); }
   article:nth-child(1) { --r: -1.6deg; background: var(--color-ink); color: #fff; }
   article:nth-child(2) { --r: 1deg; background: var(--color-mint); }
   article:nth-child(3) { --r: -.8deg; background: var(--color-amber); }
@@ -24,6 +24,6 @@ import { AUDIT } from '../data/konten';
       article:nth-child(1) { --x: 60%; } article:nth-child(2) { z-index: 1; } article:nth-child(3) { --x: -60%; }
     }
   }
-  @keyframes bagi { from { transform: translateX(var(--x, 0)) translateY(60px); } }
+  @keyframes bagi { from { translate: var(--x, 0) 60px; } }
   @media (max-width: 1000px) { .daftar-audit { grid-template-columns: minmax(0, 1fr); } }
 </style>

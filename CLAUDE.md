@@ -11,9 +11,3 @@ Website portofolio Muhammad Diwan Alfarabi untuk perekrut kerja dan magang. Astr
 - Isi kanban, layar BookShare, dan avatar adalah ilustrasi. Tangkapan layar memakai data contoh.
 - Selera pemilik: berwarna, taktil, tidak polos, gerak halus, tetapi tetap ringan dan mudah dibaca.
 - CV ditaruh di `public/cv.pdf`.
-
-## Permintaan yang belum dikerjakan
-
-- Isi hanya yang penting. Tiga lembar kerja audit (tabel skor risiko, COBIT, SLA) tidak cocok, ganti dengan ringkasan proyek auditnya.
-- Tulisan raksasa "Diwan" di awal dan akhir halaman dihapus dan diganti sesuatu yang lebih baik.
-- Latar jangan polos, interaksi lebih halus.

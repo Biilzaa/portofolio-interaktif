@@ -3,10 +3,12 @@ import { PITA } from '../data/konten';
 ---
 <section class="hero" id="atas">
   <div class="bg"><img src="/images/hero-latar.webp" alt="" width="1376" height="768" fetchpriority="high" /></div>
-  <canvas id="blob" aria-hidden="true"></canvas>
+  <canvas id="maskot" aria-hidden="true"></canvas>
+  <p class="kata" id="kata" role="status">Ada 3 bug kabur. Tolong tangkap!</p>
+  {[1, 2, 3].map((n) => <button class={`bug b${n}`} aria-label={`Tangkap bug ${n}`}><svg width="50" height="50" viewBox="0 0 44 44" aria-hidden="true"><g stroke="#FFB93D" stroke-width="3" stroke-linecap="round" fill="none"><path class="kaki" d="M8 14l7 5M6 24h8M8 34l7-5M36 14l-7 5M38 24h-8M36 34l-7-5"></path></g><ellipse cx="22" cy="25" rx="10" ry="12" fill="#FF7552"></ellipse><path d="M22 14v23" stroke="#0D0B21" stroke-width="2"></path><circle cx="22" cy="12" r="6" fill="#0D0B21"></circle><circle cx="20" cy="11" r="1.5" fill="#fff"></circle><circle cx="24" cy="11" r="1.5" fill="#fff"></circle></svg></button>)}
   <div class="wrap teks">
     <h1>Mengaudit sistem, lalu ikut membangunnya.</h1>
-    <p>Saya Muhammad Diwan Alfarabi, mahasiswa Sistem Informasi di Surabaya. <span id="hint" class="invisible">Coba tarik krom cairnya.</span></p>
+    <p>Saya Muhammad Diwan Alfarabi, mahasiswa Sistem Informasi di Surabaya. <span id="hint" class="invisible">Tarik robotnya, atau tangkap bug-nya.</span></p>
     <div class="row"><a class="phys btn mint" href="#proyek">Lihat aplikasi</a><a class="phys btn" href="#audit">Lihat audit</a></div>
   </div>
 </section>
@@ -16,20 +18,32 @@ import { PITA } from '../data/konten';
   .bg { position: absolute; inset: 0; z-index: -3; }
   .bg img { width: 100%; height: 100%; object-fit: cover; }
   .bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(13, 11, 33, .35), rgba(13, 11, 33, .05) 40%, var(--color-ink) 96%); }
-  #blob { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; cursor: grab; touch-action: pan-y; }
-  #blob.hold { cursor: grabbing; }
+  #maskot { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; cursor: grab; touch-action: pan-y; }
+  #maskot.hold { cursor: grabbing; }
+  .kata { position: absolute; right: 25%; top: clamp(86px, 13vh, 130px); max-width: 230px; padding: 12px 18px; border-radius: 18px 18px 4px 18px; background: var(--color-chalk); color: var(--color-ink); font-weight: 700; font-size: 1rem; line-height: 1.35; pointer-events: none; }
+  .bug { position: absolute; z-index: 2; width: 56px; height: 56px; display: grid; place-items: center; animation: jalan var(--t) ease-in-out infinite alternate; }
+  .bug svg { transition: scale .35s var(--pop), opacity .3s; }
+  .bug:hover { animation-play-state: paused; } .bug:hover svg { scale: 1.2; }
+  .bug.kena { pointer-events: none; animation-play-state: paused; } .bug.kena svg { scale: 2.2 .1; opacity: 0; }
+  .b1 { left: 50%; top: 14%; --t: 7s; --jx: -190px; --jy: 26px; --a: -84deg; }
+  .b2 { left: 56%; top: 68%; --t: 9s; --jx: 210px; --jy: 40px; --a: 100deg; }
+  .b3 { left: 94%; top: 20%; --t: 8s; --jx: -20px; --jy: 230px; --a: 184deg; }
+  @keyframes jalan { 0% { transform: rotate(var(--a)); } 30% { transform: translate(calc(var(--jx) * .4), calc(var(--jy) * .2)) rotate(calc(var(--a) + 14deg)); } 65% { transform: translate(calc(var(--jx) * .6), calc(var(--jy) * .8)) rotate(calc(var(--a) - 14deg)); } 100% { transform: translate(var(--jx), var(--jy)) rotate(var(--a)); } }
   .teks { height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 26px; padding-block: 90px 110px; pointer-events: none; }
   .teks > * { animation: masuk .9s var(--spring) both; }
   .teks > :nth-child(2) { animation-delay: .1s; } .teks > :nth-child(3) { animation-delay: .2s; }
   .teks a { pointer-events: auto; }
-  h1 { font-size: clamp(2.1rem, 5.3vw, 5.4rem); font-weight: 800; line-height: 1; letter-spacing: -.045em; max-width: 12.5ch; }
-  .teks p { font-size: 1.15rem; max-width: 40ch; color: var(--color-lilac); }
+  /* em, bukan ch: ch berubah-ubah selama font dimuat. 6.7vw: kata terpanjang, "membangunnya.", harus muat di HP */
+  h1 { font-size: min(6.7vw, clamp(2.1rem, 4.3vw, 4.4rem)); font-weight: 800; line-height: 1; letter-spacing: -.045em; max-width: 12em; }
+  .teks p { font-size: 1.15rem; max-width: 29em; color: var(--color-lilac); }
   .tw { position: relative; z-index: 6; overflow-x: clip; margin-top: -64px; }
   .tape { margin: 0 -4vw; transform: rotate(-1.5deg); background: var(--color-coral); color: var(--color-ink); overflow: hidden; box-shadow: 0 14px 30px rgba(13, 11, 33, .35); }
   .tape div { display: flex; width: max-content; padding: 19px 0; font: 800 clamp(1.1rem, 2vw, 1.7rem)/1 var(--font-display); white-space: nowrap; will-change: transform; }
   .tape div > * { margin-right: 44px; }
   .tape i { width: .62em; height: .62em; border-radius: 50%; background: var(--color-ink); align-self: center; }
   @media (max-width: 767px) {
+    .kata { right: auto; left: var(--pad); top: 88px; max-width: 34vw; padding: 9px 12px; font-size: .82rem; }
+    .b1 { left: 78%; top: 13%; --jx: -30px; --jy: 60px; --a: 190deg; } .b2 { left: 6%; top: 40%; --jx: 90px; --jy: 16px; } .b3 { left: 80%; top: 44%; --jx: -80px; --jy: 10px; --a: -90deg; }
     .teks { justify-content: flex-end; padding-bottom: 96px; gap: 18px; }
     .teks p { font-size: 1.05rem; }
     .teks .row { width: 100%; }

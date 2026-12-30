@@ -3,10 +3,11 @@ import { $, $$, kabar, salin, still } from './dom';
 import { lompat } from './gulir';
 import { gantiSuara } from './suara';
 import { pilihTab } from './tab';
-import krom from './blob';
+import maskot from './maskot';
 import './stiker';
 import './kanban';
-import './pad';
+import './jaring';
+import './terminal';
 import './palet';
 
 // navigasi dan maskot
@@ -20,7 +21,7 @@ $('#suara').onclick = gantiSuara;
 const mata = $$<SVGElement>('.eye'), pupil = $$<SVGElement>('.pupil');
 addEventListener('pointerdown', () => {
   mata.forEach((c) => c.setAttribute('r', '.6'));
-  setTimeout(() => mata.forEach((c) => c.setAttribute('r', '4.6')), 140);
+  setTimeout(() => mata.forEach((c) => c.setAttribute('r', '3')), 140);
 }, { passive: true });
 if (!still) {
   addEventListener('pointermove', (e) => { const t = `translate(${(e.clientX / innerWidth - .5) * 4.6}px,${(e.clientY / innerHeight - .5) * 4.6}px)`; pupil.forEach((p) => (p.style.transform = t)); }, { passive: true });
@@ -30,6 +31,14 @@ if (!still) {
     g.addEventListener('pointermove', (e) => { g.style.setProperty('--gx', `${e.clientX - r.left}px`); g.style.setProperty('--gy', `${e.clientY - r.top}px`); }, { passive: true });
   });
 }
+
+// kartu yang miring mengikuti kursor
+if (!still && matchMedia('(hover:hover)').matches) $$('.miring').forEach((k) => {
+  let r = k.getBoundingClientRect();
+  k.addEventListener('pointerenter', () => { r = k.getBoundingClientRect(); });
+  k.addEventListener('pointermove', (e) => { k.style.transform = `perspective(900px) rotateX(${(.5 - (e.clientY - r.top) / r.height) * 14}deg) rotateY(${((e.clientX - r.left) / r.width - .5) * 14}deg)`; }, { passive: true });
+  k.addEventListener('pointerleave', () => { k.style.transform = ''; });
+});
 
 // tautan ke kartu tumpuk atau tab tertentu butuh posisi yang dihitung sendiri
 document.addEventListener('click', (e) => {
@@ -61,5 +70,5 @@ cv.addEventListener('click', async (e) => {
 });
 
 // WebGL menunggu halaman selesai supaya tidak menghalangi muatan awal
-const nanti = () => ('requestIdleCallback' in window ? requestIdleCallback(krom, { timeout: 1500 }) : setTimeout(krom, 200));
+const nanti = () => ('requestIdleCallback' in window ? requestIdleCallback(maskot, { timeout: 1500 }) : setTimeout(maskot, 200));
 document.readyState === 'complete' ? nanti() : addEventListener('load', nanti);

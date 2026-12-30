@@ -15,3 +15,6 @@ uji-hasil/
 /vendor/
 /Stich Ref/
 *.figcraft
+
+# asli sertifikat: memuat NIM, NIP, dan email
+/Sertifikat/

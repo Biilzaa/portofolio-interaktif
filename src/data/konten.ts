@@ -7,22 +7,26 @@ export const NAV = [
   ['proyek', 'Karya'],
   ['audit', 'Audit'],
   ['keahlian', 'Keahlian'],
-  ['latar', 'Perjalanan'],
+  ['cara', 'Cara kerja'],
   ['kontak', 'Kontak'],
 ];
 
 export const PITA = ['COBIT 2019', 'ISO 27001', 'ITIL 4', 'TOGAF 10', 'React Native', 'Next.js', 'Flutter', 'AWS Cloud'];
 
 export const STIKER = [
-  ['IPK 3,66', 'UIN Sunan Ampel Surabaya', 'bg-ink text-white', -6],
-  ['Audit TI dan GRC', 'COBIT 2019, ISO 27001, ITIL 4', 'bg-mint', 4],
-  ['AWS Cloud dan Gen AI', 'Sertifikat dasar, 2026', 'bg-coral', -4],
+  ['Audit TI dan GRC', 'COBIT 2019, ISO 27001, ITIL 4', 'bg-ink text-white', -5],
+  ['Analisis sistem', 'Alur, kebutuhan, dan SOP', 'bg-mint', 4],
+  ['Manajemen proyek', 'Kanban dan Git tim', 'bg-coral', -3],
   ['Web dan Mobile', 'Next.js, React Native, Flutter', 'bg-amber', 6],
+  ['UI/UX', 'Purwarupa di Figma', 'bg-iris text-white', -6],
 ] as const;
 
-export const GAYA = [
-  'Etalase Terakota', 'Apotek Pop', 'Gelap Zamrud', 'Lembut Keramik', 'Lajur Golongan',
-  'Kartu Taktil', 'Tegas Kontras', 'Pastel Ramah', 'Kertas Resep', 'Aurora Kaca',
+// berkas, nama tab, keterangan gambar
+export const LAYAR_APOTEK = [
+  ['kasir', 'Kasir', 'Meja kasir: obat kedaluwarsa diblokir dan obat keras wajib resep'],
+  ['dashboard', 'Dashboard', 'Dashboard harian: omzet, laba kotor, peringatan stok, dan selisih kas'],
+  ['stok', 'Stok', 'Stok dan kedaluwarsa per batch, lengkap dengan ringkasan persediaan'],
+  ['obat', 'Katalog', 'Katalog sediaan: golongan obat, rak, dan harga per strip'],
 ];
 
 export const KOLOM = ['Rencana', 'Dikerjakan', 'Selesai'];
@@ -46,29 +50,49 @@ export const AUDIT = [
   ['audit-layanan', 'Kualitas layanan TI', 'Menganalisis alur kerja layanan dan SLA, lalu memberi rekomendasi untuk kepuasan pengguna.', 'ITIL 4', '2026'],
 ];
 
-const cpl = '#cpl';
-// nama, penjelasan, tautan, label tautan, warna keycap, tab yang dibuka di tujuan
-export const KEAHLIAN: [string, string, string, string, string, string?][] = [
-  ['COBIT 2019', 'Mengevaluasi apakah layanan TI sejalan dengan tujuan bisnis.', '#audit-tatakelola', 'Audit tata kelola TI', 'coral'],
-  ['ISO 27001', 'Memeriksa kontrol keamanan informasi dan menyusun SOP untuk menutup celah.', '#audit-tatakelola', 'Audit kepatuhan keamanan', 'ink'],
-  ['ISO 31000', 'Menilai kemungkinan dan dampak, lalu mengurutkan risiko yang harus ditangani.', '#audit-risiko', 'Audit manajemen risiko', 'amber'],
-  ['ITIL 4', 'Menganalisis alur layanan TI dan mengevaluasi SLA.', '#audit-layanan', 'Audit kualitas layanan', 'chalk'],
-  ['TOGAF 10', 'Acuan saat menyelaraskan arsitektur teknologi dengan proses bisnis.', '#latar', 'Latar belakang', 'mint'],
-  ['React Native', 'Membuat modul autentikasi untuk aplikasi mobile Sistem CPL.', cpl, 'Sistem CPL', 'chalk'],
-  ['Next.js', 'Antarmuka web, dari portal akademik sampai aplikasi CRUD.', cpl, 'Sistem CPL', 'ink'],
-  ['Node.js', 'API yang melayani data untuk web dan mobile.', cpl, 'Sistem CPL', 'coral'],
-  ['SQL', 'Skema relasional dan kueri untuk data akademik.', cpl, 'Sistem CPL', 'ink'],
-  ['Flutter', 'Aplikasi apotek yang tetap berjalan tanpa internet.', '#apotek', 'Apotek SuperApp', 'amber'],
-  ['Figma', 'Purwarupa interaktif sebelum kode ditulis.', '#purwarupa', 'BookShare', 'chalk', 'p1'],
-  ['AWS', 'Bersertifikat dasar AWS Cloud dan Gen AI, 2026.', '#latar', 'Sertifikat', 'mint'],
+type Pos = [number, number, number, number]; // x, y di laptop, lalu x, y di HP (persen)
+// id, nama, penjelasan, tautan, label tautan, tab yang dibuka di tujuan, letak
+export const SIMPUL: [string, string, string, string, string, string | undefined, Pos][] = [
+  ['audit', 'Audit TI', 'Tiga proyek: manajemen risiko, tata kelola, dan kualitas layanan.', '#audit', 'Lihat proyek audit', undefined, [28, 30, 50, 17]],
+  ['cpl', 'Sistem CPL', 'Portal capaian pembelajaran untuk web dan mobile, dikerjakan bersama tim.', '#cpl', 'Lihat Sistem CPL', undefined, [73, 28, 50, 53]],
+  ['apotek', 'Apotek SuperApp', 'Aplikasi kasir dan stok apotek yang tetap jalan tanpa internet.', '#apotek', 'Lihat Apotek SuperApp', undefined, [50, 79, 70, 74]],
+  ['bookshare', 'BookShare', 'Desain aplikasi tukar dan donasi buku.', '#purwarupa', 'Lihat BookShare', 'p1', [76, 72, 26, 80]],
+  ['cara', 'Cara kerja', 'Urutan kerja saya, dari memeriksa sampai menguji.', '#cara', 'Lihat cara kerja', undefined, [22, 74, 20, 30]],
+  ['sertifikat', 'Sertifikat', 'Kelas dan pelatihan yang sudah saya ikuti.', '#sertifikat', 'Lihat sertifikat', undefined, [92, 60, 76, 86]],
 ];
-export const TUTS = [...'1234567890-='];
+// nama, penjelasan, id proyek, warna, letak
+export const KEAHLIAN: [string, string, string, string, Pos][] = [
+  ['COBIT 2019', 'Mengevaluasi apakah layanan TI sejalan dengan tujuan bisnis.', 'audit', 'coral', [10, 13, 18, 5]],
+  ['ISO 27001', 'Memeriksa kontrol keamanan informasi dan menyusun SOP untuk menutup celah.', 'audit', 'ink', [36, 8, 52, 5]],
+  ['ISO 31000', 'Menilai kemungkinan dan dampak, lalu mengurutkan risiko yang harus ditangani.', 'audit', 'amber', [7, 34, 84, 9]],
+  ['ITIL 4', 'Menganalisis alur layanan TI dan mengevaluasi SLA.', 'audit', 'chalk', [14, 53, 14, 17]],
+  ['TOGAF 10', 'Acuan saat menyelaraskan arsitektur teknologi dengan proses bisnis.', 'cara', 'mint', [9, 92, 64, 29]],
+  ['React Native', 'Membuat modul autentikasi untuk aplikasi mobile Sistem CPL.', 'cpl', 'chalk', [58, 9, 18, 46]],
+  ['Next.js', 'Antarmuka web, dari portal akademik sampai aplikasi CRUD.', 'cpl', 'ink', [86, 9, 85, 43]],
+  ['Node.js', 'API yang melayani data untuk web dan mobile.', 'cpl', 'coral', [93, 29, 16, 62]],
+  ['SQL', 'Skema relasional dan kueri untuk data akademik.', 'cpl', 'amber', [80, 47, 84, 59]],
+  ['Flutter', 'Aplikasi apotek yang tetap berjalan tanpa internet.', 'apotek', 'mint', [37, 95, 40, 65]],
+  ['Figma', 'Purwarupa interaktif sebelum kode ditulis.', 'bookshare', 'chalk', [66, 93, 16, 92]],
+  ['AWS', 'Bersertifikat dasar AWS Cloud dan Gen AI, 2026.', 'sertifikat', 'mint', [91, 86, 54, 95]],
+];
 
-export const TONGGAK = [
-  ['Agustus 2022 sampai Juli 2023', 'Organisasi Santri Darunnajah', 'Departemen Sosial. Menjalankan penyaluran donasi dan layanan sosial, serta mengoordinasi kegiatan harian asrama.'],
-  ['IPK 3,66 dari 4,00', 'UIN Sunan Ampel Surabaya', 'S1 Sistem Informasi, dengan fokus tata kelola TI, analisis sistem, dan manajemen proyek.'],
-  ['Sertifikat 2026', 'Intro to Software Engineering', 'Dasar SDLC untuk mengelola proyek teknis secara sistematis.'],
-  ['Sertifikat 2026', 'AWS Cloud dan Gen AI Fundamentals', 'Dasar infrastruktur AWS dan AI generatif untuk perencanaan arsitektur cloud.'],
+// perintah, judul, baris keluaran, tautan bukti, label tautan
+export const LANGKAH: [string, string, string[], string, string][] = [
+  ['periksa', 'Periksa risikonya', ['Menilai risiko dan memeriksa dokumennya.', 'Acuan: ISO 27001, ISO 31000, ITIL 4.', 'Hasil: risiko yang diurutkan dari yang paling mendesak.'], '#audit-risiko', 'Buka proyek audit'],
+  ['petakan', 'Petakan prosesnya', ['Mencocokkan TI dengan tujuan bisnis.', 'Acuan: COBIT 2019, TOGAF 10.', 'Hasil: proses yang lebih rapi dan SOP yang jelas.'], '#audit-tatakelola', 'Buka proyek tata kelola'],
+  ['rancang', 'Rancang solusinya', ['Menyusun alur kerja dan purwarupa sebelum menulis kode.', 'Alat: Figma dan papan Kanban.', 'Hasil: EduTask dan BookShare.'], '#purwarupa', 'Coba purwarupanya'],
+  ['bangun', 'Bangun aplikasinya', ['Menulis kode untuk web, mobile, dan game.', 'Alat: Next.js, React Native, Flutter, SQL.', 'Hasil: Sistem CPL, Apotek SuperApp, Pos Batas Lintang.'], '#proyek', 'Lihat aplikasinya'],
+  ['uji', 'Uji sebelum dipakai', ['Memastikan aturan pentingnya tidak bisa dilanggar.', 'Contoh: obat kedaluwarsa diblokir di kasir.', 'Apotek SuperApp punya lebih dari 80 uji otomatis.'], '#apotek', 'Lihat Apotek SuperApp'],
+];
+
+// berkas, judul, penerbit, tinggi gambar, kode verifikasi Dicoding
+export const SERTIFIKAT: [string, string, string, number, string?][] = [
+  ['aws', 'Dasar Cloud dan Gen AI di AWS', 'Lulus kelas Dicoding, Agustus 2026', 708, '1RXYWKW9MZVM'],
+  ['kiro', 'Spec-Driven Development dengan Kiro', 'Lulus kelas Dicoding, Juni 2026', 708, 'QLZ995559Z5D'],
+  ['siber', 'Mini Bootcamp Cyber Security', 'Peserta, Sistem Informasi UINSA, September 2024', 636],
+  ['revou', 'Intro to Software Engineering', 'Peserta kursus satu minggu RevoU, Februari 2026', 709],
+  ['dibimbing', 'Web Development Series 14.0', 'Peserta, dibimbing.id, Maret 2026', 714],
+  ['python', 'Python Fundamental for Data Science', 'Selesai di DQLab, Januari 2025', 708],
 ];
 
 export const REPO = [

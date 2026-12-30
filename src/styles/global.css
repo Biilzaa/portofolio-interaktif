@@ -14,7 +14,7 @@
 }
 
 :root {
-  --pad: clamp(20px, 5vw, 72px); --gap: clamp(96px, 13vw, 190px);
+  --pad: clamp(20px, 5vw, 72px); --gap: clamp(84px, 10.5vw, 156px);
   --spring: cubic-bezier(.22, 1, .36, 1); --pop: cubic-bezier(.34, 1.56, .64, 1);
 }
 

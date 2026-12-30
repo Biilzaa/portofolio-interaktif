@@ -1,0 +1,27 @@
+---
+import { SERTIFIKAT } from '../data/konten';
+import Drip from './Drip.astro';
+---
+<div class="sec sertif" id="sertifikat"><Drip warna="ink" benih={5} /><div class="wrap">
+  <h2>Sertifikat</h2>
+  <ul>
+    {SERTIFIKAT.map(([berkas, judul, isi, tinggi, kode]) => <li>
+      <button class="miring" data-zoom={`Sertifikat ${judul}`}><img src={`/images/sertif-${berkas}.webp`} alt={`Sertifikat ${judul}, ${isi}`} width="1000" height={tinggi} loading="lazy" decoding="async" /></button>
+      <h3>{judul}</h3><p>{isi}</p>
+      {kode && <a href={`https://www.dicoding.com/certificates/${kode}`} target="_blank" rel="noopener">Cek keaslian<span class="sr-only"> sertifikat {judul}</span></a>}
+    </li>)}
+  </ul>
+</div></div>
+<style>
+  .sertif { background: var(--color-amber); color: var(--color-ink); }
+  ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(36px, 4vw, 60px) clamp(20px, 3vw, 44px); margin-top: clamp(36px, 5vw, 70px); }
+  button { display: block; width: 100%; padding: 10px; border-radius: 18px; background: #fff; box-shadow: 0 10px 0 rgba(13, 11, 33, .16); rotate: var(--r, -1.4deg); cursor: zoom-in; transition: rotate .5s var(--spring), translate .5s var(--spring), transform .35s var(--spring); }
+  li:nth-child(even) button { --r: 1.2deg; }
+  /* rasio sama supaya judul di bawahnya sejajar */
+  img { width: 100%; aspect-ratio: 1.42; object-fit: contain; border-radius: 10px; }
+  h3 { font-size: clamp(1.2rem, 1.7vw, 1.55rem); margin: 28px 0 8px; }
+  a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  @media (hover: hover) { button:hover { rotate: 0deg; translate: 0 -8px; } }
+  @media (max-width: 1000px) { ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { ul { grid-template-columns: minmax(0, 1fr); } }
+</style>

@@ -3,10 +3,8 @@ import { $, $$, clamp, still, saatUkuranBerubah } from './dom';
 
 const stack = $('#stack'), cases = $$('.case'), faces = $$('.face');
 const pita = $('#tape'), lit = $('#lit'), kata = $$('span', lit), drips = $$<SVGElement>('.drip');
-const road = $('#road'), isi = $('#isijalur'), isiSvg = $<SVGElement>('svg', isi), stops = $$('.stop');
 
 let H = 0, lebar = false, tapeW = 1, litT = 0, litH = 0, caseT: number[] = [], dripT: number[] = [];
-let roadT = 0, roadH = 0, ys: number[] = [];
 
 const ukur = () => {
   const y = scrollY, top = (e: Element) => e.getBoundingClientRect().top + y;
@@ -17,15 +15,6 @@ const ukur = () => {
   let t = top(stack);
   caseT = cases.map((c) => { const a = t; t += c.offsetHeight + 36; return a; });
   dripT = drips.map((d) => top(d.parentElement!));
-  roadT = top(road); roadH = road.offsetHeight;
-  const p = stops.map((s) => [s.offsetLeft + 18, s.offsetTop + 17, s.offsetTop + s.offsetHeight]);
-  ys = p.map((a) => a[1]);
-  let d = `M${p[0][0]} ${p[0][1]}`;
-  for (let i = 1; i < p.length; i++) {
-    const [a, , q] = p[i - 1], [c, e] = p[i];
-    d += `L${a} ${q - 6}C${a} ${e + 6} ${c} ${q - 30} ${c} ${e}`;
-  }
-  $$('path', road).forEach((x) => x.setAttribute('d', d));
 };
 
 // y mengejar posisi gulir sedikit demi sedikit, supaya geraknya tidak patah-patah saat roda mouse diputar
@@ -46,11 +35,6 @@ const frame = () => {
     const t = dripT[i] - y;
     if (t < H && t > -300) d.style.transform = `scaleY(${.35 + .75 * clamp((H - t) / (H * .9))})`;
   });
-  // jalur koral dibuka lewat dua geseran yang saling meniadakan, jadi garisnya sendiri diam
-  const at = clamp(y + H * .66 - roadT, 0, roadH);
-  isi.style.transform = `translateY(${at - roadH}px)`;
-  isiSvg.style.transform = `translateY(${roadH - at}px)`;
-  stops.forEach((s, i) => s.classList.toggle('on', at >= ys[i] - 4));
 };
 const minta = () => { if (!antre) { antre = true; requestAnimationFrame(frame); } };
 
@@ -59,11 +43,11 @@ let tunggu = 0;
 new ResizeObserver(() => { clearTimeout(tunggu); tunggu = window.setTimeout(segarkan, 100); }).observe(document.body);
 saatUkuranBerubah(segarkan);
 ukur();
-if (still) { kata.forEach((w) => w.classList.add('on')); stops.forEach((s) => s.classList.add('on')); }
+if (still) { kata.forEach((w) => w.classList.add('on')); }
 else { addEventListener('scroll', minta, { passive: true }); minta(); }
 
 // penanda navigasi: bagian yang memotong garis 40% layar
-const TANDA = { proyek: 'proyek', audit: 'audit', skill: 'keahlian', latar: 'latar', github: 'latar', kontak: 'kontak' };
+const TANDA = { proyek: 'proyek', audit: 'audit', skill: 'keahlian', cara: 'cara', sertifikat: 'cara', github: 'cara', kontak: 'kontak' };
 const terlihat = new Set<string>();
 const io = new IntersectionObserver((es) => {
   es.forEach((e) => (e.isIntersecting ? terlihat.add(e.target.id) : terlihat.delete(e.target.id)));
