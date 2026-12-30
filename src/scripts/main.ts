@@ -5,7 +5,6 @@ import { gantiSuara } from './suara';
 import { pilihTab } from './tab';
 import krom from './blob';
 import './stiker';
-import './audit';
 import './kanban';
 import './pad';
 import './palet';
@@ -18,13 +17,13 @@ $('#tautan').onclick = (e) => { if ((e.target as Element).closest('a')) setMenu(
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); menu.focus(); } });
 $('#suara').onclick = gantiSuara;
 
-const mata = $$<SVGElement>('.eye'), pupil = $<SVGElement>('#pupils');
+const mata = $$<SVGElement>('.eye'), pupil = $$<SVGElement>('.pupil');
 addEventListener('pointerdown', () => {
   mata.forEach((c) => c.setAttribute('r', '.6'));
   setTimeout(() => mata.forEach((c) => c.setAttribute('r', '4.6')), 140);
 }, { passive: true });
 if (!still) {
-  addEventListener('pointermove', (e) => { pupil.style.transform = `translate(${(e.clientX / innerWidth - .5) * 4.6}px,${(e.clientY / innerHeight - .5) * 4.6}px)`; }, { passive: true });
+  addEventListener('pointermove', (e) => { const t = `translate(${(e.clientX / innerWidth - .5) * 4.6}px,${(e.clientY / innerHeight - .5) * 4.6}px)`; pupil.forEach((p) => (p.style.transform = t)); }, { passive: true });
   if (matchMedia('(hover:hover)').matches) $$('.glass').forEach((g) => {
     let r = g.getBoundingClientRect();
     g.addEventListener('pointerenter', () => { r = g.getBoundingClientRect(); });

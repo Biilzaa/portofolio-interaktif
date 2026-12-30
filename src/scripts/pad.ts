@@ -11,6 +11,7 @@ const pilih = (b: HTMLElement) => {
   tuju.href = b.dataset.href!;
   tuju.dataset.tab = b.dataset.tab ?? '';
   tuju.textContent = `Lihat di: ${b.dataset.label}`;
+  if (!still) $('.read').animate([{ opacity: .2, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 350, easing: 'cubic-bezier(.22,1,.36,1)' });
   bunyi('thock');
 };
 keys.forEach((b) => (b.onclick = () => pilih(b)));

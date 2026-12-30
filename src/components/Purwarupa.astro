@@ -3,7 +3,6 @@ import { BUKU, KOLOM, TUGAS } from '../data/konten';
 import Drip from './Drip.astro';
 ---
 <div class="sec proto" id="purwarupa"><Drip warna="ink" benih={8} />
-  <div class="giant" id="giant" aria-hidden="true">Geser saja</div>
   <div class="wrap isi">
     <div class="kepala">
       <h3>Purwarupa &amp; UI/UX</h3>
@@ -40,11 +39,10 @@ import Drip from './Drip.astro';
   </div>
 </div>
 <style>
-  .proto { background: var(--color-coral); color: var(--color-ink); overflow: hidden; }
-  .giant { font: 800 24vw/.8 var(--font-display); letter-spacing: -.06em; color: #ff8f6f; white-space: nowrap; position: absolute; left: -1vw; top: calc(var(--gap) * .62); user-select: none; }
-  .isi { margin-top: clamp(40px, 9vw, 140px); }
+  .proto { background: var(--color-coral); color: var(--color-ink); }
+  .isi { margin-top: 40px; }
   .kepala { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 32px; }
-  .kepala h3 { font-size: clamp(2.2rem, 5.2vw, 5rem); font-weight: 800; line-height: .95; letter-spacing: -.045em; }
+  .kepala h3 { font-size: clamp(2.1rem, 4.9vw, 4.6rem); font-weight: 800; line-height: .95; letter-spacing: -.045em; }
   h4 { font-size: clamp(1.4rem, 2.3vw, 2.1rem); font-weight: 700; line-height: 1.12; }
   .pilih { display: flex; gap: 4px; padding: 5px; border-radius: 16px; background: var(--color-ink); color: #fff; }
   .pilih button { min-height: 46px; padding: 8px 20px; border-radius: 12px; font-weight: 700; }

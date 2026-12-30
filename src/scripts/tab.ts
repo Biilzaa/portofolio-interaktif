@@ -9,7 +9,6 @@ export const pilihTab = (id: string, fokus = false) => {
     $('#' + o.getAttribute('aria-controls')).hidden = !ini;
   });
   if (fokus) t.focus();
-  t.dispatchEvent(new CustomEvent('dipilih', { bubbles: true }));
 };
 
 $$('[role=tablist]').forEach((daftar) => {

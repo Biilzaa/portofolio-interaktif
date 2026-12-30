@@ -12,10 +12,16 @@ const label = (t: HTMLElement) => {
   b.setAttribute('aria-label', `${b.textContent}: ${nama(t)}`);
 };
 const lonjak = (t: HTMLElement, delay = 0) => still || t.animate([{ transform: 'scale(.9) rotate(-3deg)' }, { transform: 'none' }], { duration: 320, delay, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+// mulai dari posisi lama, lalu meluncur ke posisi sekarang
+const luncur = (t: HTMLElement, a: DOMRect) => {
+  const b = t.getBoundingClientRect();
+  if (!still) t.animate([{ transform: `translate(${a.x - b.x}px,${a.y - b.y}px)`, zIndex: 20 }, { transform: 'none', zIndex: 20 }], { duration: 450, easing: 'cubic-bezier(.22,1,.36,1)' });
+};
 
 const pindah = (t: HTMLElement, c: number) => {
+  const a = t.getBoundingClientRect();
   t.style.transform = '';
-  if (c < 0 || c > 2 || c === kolomDari(t)) return;
+  if (c < 0 || c > 2 || c === kolomDari(t)) return luncur(t, a);
   const fokus = t.contains(document.activeElement);
   kols[c].append(t);
   label(t);
@@ -26,7 +32,7 @@ const pindah = (t: HTMLElement, c: number) => {
     tugas.forEach((x, i) => { lonjak(x, i * 70); bunyi('pop', i * .07, 1 + i * .18); });
   } else {
     kata.textContent = `"${nama(t)}" sekarang di ${KOLOM[c]}.`;
-    lonjak(t);
+    luncur(t, a);
     bunyi('pop');
   }
 };

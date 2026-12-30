@@ -5,9 +5,9 @@ import { NAV } from '../data/konten';
 <header class="nav glass" id="nav">
   <i class="kilau"></i>
   <a class="brand" href="#atas" aria-label="Diwan Alfarabi, ke atas">
-    <svg width="40" height="40" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#9EFFD6"></rect><circle class="eye" cx="12.5" cy="18" r="4.6" fill="#0D0B21"></circle><circle class="eye" cx="23.5" cy="18" r="4.6" fill="#0D0B21"></circle><g id="pupils"><circle cx="12.5" cy="18" r="1.9" fill="#fff"></circle><circle cx="23.5" cy="18" r="1.9" fill="#fff"></circle></g></svg>
+    <svg width="40" height="40" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#9EFFD6"></rect><circle class="eye" cx="12.5" cy="18" r="4.6" fill="#0D0B21"></circle><circle class="eye" cx="23.5" cy="18" r="4.6" fill="#0D0B21"></circle><g class="pupil"><circle cx="12.5" cy="18" r="1.9" fill="#fff"></circle><circle cx="23.5" cy="18" r="1.9" fill="#fff"></circle></g></svg>
   </a>
-  <nav id="tautan" aria-label="Utama">{NAV.map(([id, teks]) => <a href={`#${id}`}>{teks}</a>)}</nav>
+  <nav id="tautan" aria-label="Utama"><i id="pil"></i>{NAV.map(([id, teks]) => <a href={`#${id}`}>{teks}</a>)}</nav>
   <button class="alat" id="suara" aria-pressed="false" aria-label="Suara">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"></path><path class="ada" d="M17 9a4 4 0 0 1 0 6"></path></svg>
     <span>Mati</span>
@@ -22,9 +22,11 @@ import { NAV } from '../data/konten';
   .lompat:focus { transform: translateY(16px); }
   .nav { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 40; display: flex; align-items: center; gap: 4px; padding: 6px 8px 6px 10px; border-radius: 20px; }
   .brand { display: flex; align-items: center; min-height: 44px; min-width: 44px; padding-right: 8px; }
-  nav { display: flex; }
-  nav a { padding: 11px 14px; font-size: .95rem; font-weight: 600; line-height: 1.4; border-radius: 13px; }
-  nav a[aria-current] { background: var(--color-mint); color: var(--color-ink); }
+  nav { display: flex; position: relative; }
+  /* penanda yang meluncur ke bagian yang sedang dibaca */
+  #pil { position: absolute; inset: 0 auto 0 0; border-radius: 13px; background: var(--color-mint); opacity: 0; transition: transform .5s var(--spring), width .5s var(--spring), opacity .3s; }
+  nav a { padding: 11px 14px; font-size: .95rem; font-weight: 600; line-height: 1.4; border-radius: 13px; position: relative; transition: color .3s, background-color .3s; }
+  nav a[aria-current] { color: var(--color-ink); }
   .alat { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 10px; border-radius: 13px; font-size: .85rem; font-weight: 600; }
   .alat span { min-width: 2.7em; text-align: left; }
   .alat .ada { opacity: .25; }
@@ -37,7 +39,8 @@ import { NAV } from '../data/konten';
     .brand { margin-right: auto; }
     .menu { display: block; }
     nav { display: none; position: absolute; top: calc(100% + 8px); left: 0; right: 0; flex-direction: column; background: var(--color-ink); padding: 10px; border-radius: 20px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18); }
-    .open nav { display: flex; }
+    #pil { display: none; } nav a[aria-current] { background: var(--color-mint); }
+    .open nav { display: flex; animation: masuk .35s var(--spring); }
     nav a { padding: 14px 16px; font-size: 1.1rem; }
   }
 </style>

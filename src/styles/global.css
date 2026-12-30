@@ -24,7 +24,7 @@
   body { font: 400 1.0625rem/1.62 var(--font-sans); color: var(--color-chalk); overflow-x: clip; -webkit-font-smoothing: antialiased; }
   button { cursor: pointer; touch-action: manipulation; }
   h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1; letter-spacing: -.03em; text-wrap: balance; }
-  h2 { font-size: clamp(2.35rem, 7.2vw, 7rem); font-weight: 800; line-height: .92; letter-spacing: -.045em; }
+  h2 { font-size: clamp(2.1rem, 4.9vw, 4.6rem); font-weight: 800; line-height: .98; letter-spacing: -.045em; }
   h3 { font-size: clamp(1.4rem, 2.3vw, 2.1rem); font-weight: 700; line-height: 1.12; }
   p { text-wrap: pretty; max-width: 58ch; }
   :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 8px; }
@@ -32,16 +32,19 @@
 
 @layer components {
   .wrap { max-width: 1440px; margin-inline: auto; padding-inline: var(--pad); position: relative; }
-  .sec { position: relative; padding-block: var(--gap); }
+  .sec { position: relative; padding-block: var(--gap); overflow: clip; }
+  /* garis kontur di latar; warnanya ikut warna teks, geraknya ikut gulir tanpa JavaScript */
+  .sec::before { content: ''; position: absolute; inset: -90px 0; background: var(--kontur, currentColor); opacity: var(--tebal, .13); -webkit-mask: url('/images/kontur.svg') 50% 0/1200px; mask: url('/images/kontur.svg') 50% 0/1200px; pointer-events: none; }
   .small { font-size: .9rem; line-height: 1.5; }
   .row { display: flex; flex-wrap: wrap; gap: 12px; }
 
   /* Benda fisik: ::before tebalnya, ::after mukanya. Saat ditekan keduanya hanya bergeser, tanpa menggambar ulang bayangan. */
-  .phys { --f: var(--color-chalk); --e: #8f8bb0; --d: 5px; position: relative; isolation: isolate; border-radius: 14px; color: var(--color-ink); font-weight: 700; transition: transform .12s; }
+  .phys { --f: var(--color-chalk); --e: #8f8bb0; --d: 5px; position: relative; isolation: isolate; border-radius: 14px; color: var(--color-ink); font-weight: 700; transition: transform .4s var(--pop); }
   .phys::before, .phys::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
-  .phys::before { z-index: -2; background: var(--e); transform: translateY(var(--d)); transition: transform .12s; }
+  .phys::before { z-index: -2; background: var(--e); transform: translateY(var(--d)); transition: transform .4s var(--pop); }
   .phys::after { z-index: -1; background: var(--f); }
   .phys:active, .phys[aria-pressed='true'], .phys.down { transform: translateY(var(--d)); }
+  .phys:active, .phys:active::before { transition-duration: .07s; }
   .phys:active::before, .phys[aria-pressed='true']::before, .phys.down::before { transform: none; }
 
   .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 12px 24px; text-align: center; }
@@ -53,14 +56,23 @@
   .kilau { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
   .kilau::before { content: ''; position: absolute; left: -130px; top: -130px; width: 260px; height: 260px; background: radial-gradient(closest-side, rgba(255, 255, 255, .2), transparent); opacity: 0; transform: translate(var(--gx, 0), var(--gy, 0)); transition: opacity .3s; }
 
-  .name { position: absolute; left: 0; right: 0; font: 800 18.4cqw/.8 var(--font-display); letter-spacing: -.05em; text-align: center; white-space: nowrap; user-select: none; }
-  .name span { display: inline-block; padding: .06em .02em; color: transparent; background: linear-gradient(#fff 12%, #cfc8ff 58%, #7d70ff 96%); -webkit-background-clip: text; background-clip: text; }
+  /* buka dan tutup sama-sama halus */
+  dialog { margin: auto; color: #fff; background: none; opacity: 0; transform: translateY(24px) scale(.97); transition: opacity .28s, transform .4s var(--spring), display .4s allow-discrete, overlay .4s allow-discrete; }
+  dialog:not([open]) { pointer-events: none; }
+  dialog::backdrop { background: rgba(13, 11, 33, .86); opacity: 0; transition: opacity .28s, display .4s allow-discrete, overlay .4s allow-discrete; }
+  dialog[open], dialog[open]::backdrop { opacity: 1; transform: none; }
+  @starting-style { dialog[open] { opacity: 0; transform: translateY(24px) scale(.97); } dialog[open]::backdrop { opacity: 0; } }
 
-  dialog { margin: auto; color: #fff; background: none; }
-  dialog::backdrop { background: rgba(13, 11, 33, .86); }
-  dialog[open] { animation: zin .35s var(--pop); }
+  /* isi tab yang baru dibuka */
+  [role='tabpanel'], .daftar { animation: masuk .5s var(--spring); }
 }
-@keyframes zin { from { transform: scale(.94); opacity: 0; } }
+@keyframes masuk { from { opacity: 0; translate: 0 18px; } }
+@keyframes hanyut { from { transform: translateY(-80px); } to { transform: translateY(80px); } }
+@supports (animation-timeline: view()) { .sec::before { animation: hanyut linear both; animation-timeline: view(); } }
+
+/* mata maskot */
+.eye { transition: r .12s; }
+.pupil { transition: transform .25s var(--spring); }
 
 @media (hover: hover) {
   .phys:not(:active, [aria-pressed='true'], .down):hover { transform: translateY(2px); }

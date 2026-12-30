@@ -14,16 +14,19 @@ const luar = { target: '_blank', rel: 'noopener' };
     <a class="phys btn" href={GITHUB} {...luar}>GitHub</a>
   </div>
   <div class="end"><span class="small">© 2026 Muhammad Diwan Alfarabi</span><a class="phys btn" href="#atas">Kembali ke atas</a></div>
-</div><div class="name sign" aria-hidden="true">{[...'Diwan'].map((h) => <span>{h}</span>)}</div></footer>
+</div>
+  <svg class="maskot" viewBox="0 0 36 21" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#9EFFD6"></rect><circle class="eye" cx="12.5" cy="14" r="4.6" fill="#0D0B21"></circle><circle class="eye" cx="23.5" cy="14" r="4.6" fill="#0D0B21"></circle><g class="pupil"><circle cx="12.5" cy="14" r="1.9" fill="#fff"></circle><circle cx="23.5" cy="14" r="1.9" fill="#fff"></circle></g></svg>
+</footer>
 <div class="kabar" id="kabar" role="status"></div>
 <style>
-  .foot { container-type: inline-size; background: linear-gradient(var(--color-ink), rgba(13, 11, 33, .3) 62%, rgba(13, 11, 33, .15)), url('/images/hero-latar.webp') 60% 40%/cover; overflow: hidden; isolation: isolate; padding-bottom: 0; }
-  h2 { font-size: clamp(2.3rem, 6vw, 5.8rem); max-width: 14ch; margin-top: 40px; }
+  .foot { background: linear-gradient(var(--color-ink), rgba(13, 11, 33, .3) 62%, rgba(13, 11, 33, .15)), url('/images/hero-latar.webp') 60% 40%/cover; isolation: isolate; padding-bottom: 0; --tebal: 0; }
+  h2 { max-width: 16ch; margin-top: 40px; }
   p { margin: 24px 0 30px; font-size: 1.15rem; color: var(--color-lilac); }
   .end { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-top: 90px; }
-  .sign { position: static; margin-top: 10px; padding-bottom: .1em; }
-  .sign span { transition: transform .5s var(--pop); }
+  /* maskot mengintip dari tepi bawah */
+  .maskot { width: min(440px, 62vw); margin: 56px auto 0; transform: translateY(12%); transition: transform .6s var(--pop); }
+  .maskot:active { transform: translateY(24%) scaleX(1.05); }
   .kabar { position: fixed; left: 50%; bottom: 24px; z-index: 60; width: max-content; max-width: calc(100vw - 32px); padding: 14px 22px; border-radius: 14px; background: var(--color-mint); color: var(--color-ink); font-weight: 700; opacity: 0; transform: translate(-50%, 24px); transition: transform .35s var(--spring), opacity .2s; pointer-events: none; }
   .kabar.on { opacity: 1; transform: translate(-50%, 0); }
-  @media (hover: hover) { .sign span:hover { transform: translateY(-12%) rotate(-5deg); } }
+  @media (hover: hover) { .maskot:hover { transform: none; } }
 </style>

@@ -26,7 +26,7 @@ void main(){vec2 u=(gl_FragCoord.xy*2.-r)/r.y*1.9;if(length(u-b)>2.3*z&&length(u
   float a=smoothstep(0.,.16,n.z);c=c/(1.+c*.18);gl_FragColor=vec4(c*a,a);}`;
 
 export default () => {
-  const cv = $<HTMLCanvasElement>('#blob'), nama = $('.hero .name'), hurufI = $('.hero .name span:nth-child(2)');
+  const cv = $<HTMLCanvasElement>('#blob');
   const gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
   if (!gl) return;
   const p = gl.createProgram();
@@ -52,12 +52,13 @@ export default () => {
   const size = () => {
     if (kecil !== layarKecil.matches) { kecil = !kecil; langkah = kecil ? 24 : 44; q = Math.min(devicePixelRatio, kecil ? 1 : 1.25); }
     kotak = cv.getBoundingClientRect(); atas = kotak.top + scrollY;
-    const W = cv.clientWidth, H = cv.clientHeight, f = parseFloat(getComputedStyle(nama).fontSize);
+    const W = cv.clientWidth, H = cv.clientHeight;
     cv.width = W * q; cv.height = H * q;
     gl.viewport(0, 0, cv.width, cv.height);
-    z = kecil ? .4 : clamp((W / H) * .5, .5, .78);
-    const x = hurufI.offsetLeft + hurufI.offsetWidth / 2, y = nama.offsetTop - nama.offsetHeight * .58 + f * .1;
-    home = [((x * 2 - W) / H) * 1.9, (-(y * 2 - H) / H) * 1.9 + z * (kecil ? .66 : .5)];
+    z = kecil ? .5 : clamp((W / H) * .55, .55, .95);
+    // di samping teks pada layar lebar, di atas teks pada HP
+    const x = W * (kecil ? .56 : .77), y = H * (kecil ? .29 : .45);
+    home = [((x * 2 - W) / H) * 1.9, (-(y * 2 - H) / H) * 1.9];
     cv.dataset.gpu = `${langkah} ${q.toFixed(2)}`;
   };
   const pt = (e: PointerEvent) => [(((e.clientX - kotak.left) * 2 - kotak.width) / kotak.height) * 1.9, (-((e.clientY + scrollY - atas) * 2 - kotak.height) / kotak.height) * 1.9];

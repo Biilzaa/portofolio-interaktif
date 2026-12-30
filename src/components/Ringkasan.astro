@@ -1,6 +1,6 @@
 ---
 import { STIKER } from '../data/konten';
-const kata = 'Saya memeriksa risiko, merapikan proses, lalu ikut menulis kodenya. Dari COBIT dan ISO 27001 sampai React Native dan Flutter.'.split(' ');
+const kata = 'Fokus saya tata kelola TI, analisis sistem, dan manajemen proyek. Saya memeriksa risiko, merapikan proses, lalu ikut menulis kodenya.'.split(' ');
 ---
 <section class="sec story" id="ringkasan"><div class="wrap">
   <h2 class="sr-only">Ringkasan</h2>
@@ -8,16 +8,14 @@ const kata = 'Saya memeriksa risiko, merapikan proses, lalu ikut menulis kodenya
   <div class="papan" id="stk">
     {STIKER.map(([judul, isi, kelas, r]) => <div class:list={['stk', kelas]} data-r={r} style={`transform:rotate(${r}deg)`}>{judul}<small>{isi}</small></div>)}
   </div>
-  <div class="row relative z-10 mt-10"><button class="phys btn dark" id="acak">Acak</button><button class="phys btn" id="rapikan">Rapikan</button></div>
 </div></section>
 <style>
-  .story { background: var(--color-lilac); color: var(--color-ink); margin-top: -32px; padding-top: calc(var(--gap) + 60px); overflow: hidden; }
-  .lit { font: 800 clamp(2rem, 5.5vw, 5.3rem)/1.06 var(--font-display); letter-spacing: -.04em; max-width: none; text-wrap: balance; }
+  .story { background: var(--color-lilac); color: var(--color-ink); margin-top: -32px; padding-top: calc(var(--gap) + 60px); }
+  .lit { font: 800 clamp(1.75rem, 4vw, 3.9rem)/1.12 var(--font-display); letter-spacing: -.04em; max-width: none; text-wrap: balance; }
   .lit span { opacity: .3; transition: opacity .3s; }
   .lit span.on { opacity: 1; }
-  /* lapisan sendiri, supaya stiker setinggi apa pun tidak menutupi tombol */
-  .papan { isolation: isolate; display: flex; flex-wrap: wrap; gap: 26px 30px; margin-top: 64px; }
-  .stk { position: relative; touch-action: none; cursor: grab; user-select: none; padding: .8em 1.15em; font-weight: 700; font-size: clamp(1rem, 1.75vw, 1.6rem); line-height: 1.2; border-radius: 18px; box-shadow: 0 8px 0 rgba(13, 11, 33, .16), 0 18px 30px rgba(13, 11, 33, .2); z-index: 4; }
+  .papan { display: flex; flex-wrap: wrap; gap: 26px 30px; margin-top: 64px; }
+  .stk { position: relative; touch-action: pan-y; cursor: grab; user-select: none; padding: .8em 1.15em; font-weight: 700; font-size: clamp(1rem, 1.75vw, 1.6rem); line-height: 1.2; border-radius: 18px; box-shadow: 0 8px 0 rgba(13, 11, 33, .16), 0 18px 30px rgba(13, 11, 33, .2); z-index: 4; }
   .stk small { display: block; font-size: max(.85rem, .62em); font-weight: 500; }
   .stk.hold { cursor: grabbing; z-index: 9; }
 </style>

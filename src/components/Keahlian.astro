@@ -6,8 +6,8 @@ const [nama, isi, tuju, label, , tab] = KEAHLIAN[0];
 <section id="keahlian">
   <div class="sec skill" id="skill"><div class="wrap">
     <div>
-      <h2>Tekan tombolnya</h2>
-      <p class="petunjuk small">Bisa juga lewat keyboard: 1 sampai 9, 0, -, dan =.</p>
+      <h2>Keahlian</h2>
+      <p class="mt-4">Tekan satu tombol untuk melihat di proyek mana saya memakainya. <span class="petunjuk">Bisa juga lewat keyboard: 1 sampai 9, 0, -, dan =.</span></p>
       <div class="read" aria-live="polite"><h3 id="kt">{nama}</h3><p id="kd">{isi}</p><a class="phys btn" id="kl" href={tuju} data-tab={tab}>Lihat di: {label}</a></div>
     </div>
     <div class="pad" id="pad" role="group" aria-label="Keahlian">
@@ -17,10 +17,8 @@ const [nama, isi, tuju, label, , tab] = KEAHLIAN[0];
   <Perjalanan />
 </section>
 <style>
-  .skill { background: var(--color-iris); color: #fff; overflow-x: clip; }
-  .skill h2 { font-size: clamp(min(2.35rem, 10.5vw), 4.8vw, 4.7rem); }
+  .skill { background: var(--color-iris); color: #fff; }
   .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(36px, 6vw, 96px); align-items: center; }
-  .petunjuk { margin-top: 18px; }
   .pad { background: linear-gradient(165deg, #fff, #b9b6d3 42%, #77739a 58%, #d9d6ee); padding: clamp(12px, 1.8vw, 24px); border-radius: 36px; box-shadow: inset 0 2px 0 #fff, 0 14px 0 #2c2199, 0 50px 70px rgba(13, 11, 33, .4); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(8px, 1vw, 14px); transform: perspective(1300px) rotateX(14deg) rotateZ(-3deg); transition: transform .5s var(--spring); }
   .key { --d: 9px; --e: color-mix(in srgb, var(--f), #000 45%); aspect-ratio: 1/.94; min-height: 64px; border-radius: 18px; padding: 8px; font-size: clamp(min(.78rem, 3.4vw), 1.1vw, 1.04rem); line-height: 1.15; transition-duration: .09s; }
   .key::before { transition-duration: .09s; }

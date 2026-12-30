@@ -39,13 +39,20 @@ export const BUKU = [
   [['Kamus Bahasa Arab', 'Untuk perpustakaan asrama', '#7A5A1E'], ['Pengantar Basis Data', 'Untuk mahasiswa baru', '#35566B'], ['Cerita Rakyat Lombok', 'Untuk taman baca', '#76405F']],
 ];
 
-const audit = '#audit', cpl = '#cpl';
+// id, judul, isi, acuan, tahun
+export const AUDIT = [
+  ['audit-risiko', 'Manajemen risiko keamanan informasi', 'Menilai risiko keamanan informasi dan mengaudit dokumennya.', 'ISO/IEC 27001:2022 dan ISO 31000:2018', '2026'],
+  ['audit-tatakelola', 'Tata kelola TI dan kepatuhan', 'Mengevaluasi apakah TI sejalan dengan tujuan bisnis, lalu menyusun SOP keamanan.', 'COBIT 2019 dan ISO 27001', ''],
+  ['audit-layanan', 'Kualitas layanan TI', 'Menganalisis alur kerja layanan dan SLA, lalu memberi rekomendasi untuk kepuasan pengguna.', 'ITIL 4', '2026'],
+];
+
+const cpl = '#cpl';
 // nama, penjelasan, tautan, label tautan, warna keycap, tab yang dibuka di tujuan
 export const KEAHLIAN: [string, string, string, string, string, string?][] = [
-  ['COBIT 2019', 'Mengevaluasi apakah layanan TI sejalan dengan tujuan bisnis.', audit, 'Audit tata kelola TI', 'coral', 't1'],
-  ['ISO 27001', 'Memeriksa kontrol keamanan informasi dan menyusun SOP untuk menutup celah.', audit, 'Audit kepatuhan keamanan', 'ink', 't0'],
-  ['ISO 31000', 'Menilai kemungkinan dan dampak, lalu mengurutkan risiko yang harus ditangani.', audit, 'Audit manajemen risiko', 'amber', 't0'],
-  ['ITIL 4', 'Menganalisis alur layanan TI dan mengevaluasi SLA.', audit, 'Audit kualitas layanan', 'chalk', 't2'],
+  ['COBIT 2019', 'Mengevaluasi apakah layanan TI sejalan dengan tujuan bisnis.', '#audit-tatakelola', 'Audit tata kelola TI', 'coral'],
+  ['ISO 27001', 'Memeriksa kontrol keamanan informasi dan menyusun SOP untuk menutup celah.', '#audit-tatakelola', 'Audit kepatuhan keamanan', 'ink'],
+  ['ISO 31000', 'Menilai kemungkinan dan dampak, lalu mengurutkan risiko yang harus ditangani.', '#audit-risiko', 'Audit manajemen risiko', 'amber'],
+  ['ITIL 4', 'Menganalisis alur layanan TI dan mengevaluasi SLA.', '#audit-layanan', 'Audit kualitas layanan', 'chalk'],
   ['TOGAF 10', 'Acuan saat menyelaraskan arsitektur teknologi dengan proses bisnis.', '#latar', 'Latar belakang', 'mint'],
   ['React Native', 'Membuat modul autentikasi untuk aplikasi mobile Sistem CPL.', cpl, 'Sistem CPL', 'chalk'],
   ['Next.js', 'Antarmuka web, dari portal akademik sampai aplikasi CRUD.', cpl, 'Sistem CPL', 'ink'],

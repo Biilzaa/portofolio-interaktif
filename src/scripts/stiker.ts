@@ -3,7 +3,7 @@ import { bunyi } from './suara';
 
 const area = $('.story'), wrap = $('.story .wrap');
 const S = $$('.stk').map((el) => ({ el, r: +el.dataset.r!, x: 0, y: 0, vx: 0, vy: 0, w: 0, h: 0, ox: 0, oy: 0, pegang: null as null | [number, number] }));
-let L = 0, R = 0, A = 0, B = 0, raf = 0, rapi = false, terakhir = 0, atas = 5;
+let L = 0, R = 0, A = 0, B = 0, raf = 0, terakhir = 0, atas = 5;
 
 const ukur = () => {
   const a = area.getBoundingClientRect(), w = wrap.getBoundingClientRect();
@@ -29,15 +29,15 @@ const tabrak = (a: (typeof S)[0], b: (typeof S)[0]) => {
 };
 
 const langkah = () => {
-  if (rapi) return S.forEach((s) => { s.x *= .84; s.y *= .84; if (Math.hypot(s.x, s.y) < .4) s.x = s.y = 0; });
-  S.forEach((s) => { if (!s.pegang) { s.x += s.vx; s.y += s.vy; s.vx *= .95; s.vy *= .95; } });
+  // stiker yang dilepas meluncur sebentar, lalu pegas menariknya pulang
+  S.forEach((s) => { if (!s.pegang) { s.vx = (s.vx - s.x * .012) * .9; s.vy = (s.vy - s.y * .012) * .9; s.x += s.vx; s.y += s.vy; if (Math.hypot(s.x, s.y) < .4 && Math.hypot(s.vx, s.vy) < .1) s.x = s.y = s.vx = s.vy = 0; } });
   S.forEach((a, i) => S.slice(i + 1).forEach((b) => tabrak(a, b)));
   S.forEach(dinding);
 };
 const gambar = () => S.forEach((s) => (s.el.style.transform = `translate(${s.x}px,${s.y}px) rotate(${s.pegang ? clamp(s.vx * 1.2, -14, 14) : s.r}deg) scale(${s.pegang ? 1.08 : 1})`));
 const loop = () => {
   langkah(); gambar();
-  const gerak = S.some((s) => (rapi ? s.x || s.y : s.pegang || Math.hypot(s.vx, s.vy) > .15));
+  const gerak = S.some((s) => s.pegang || s.x || s.y);
   raf = gerak ? requestAnimationFrame(loop) : 0;
 };
 const mulai = () => {
@@ -48,7 +48,7 @@ const mulai = () => {
 S.forEach((s) => {
   s.el.onpointerdown = (e) => {
     if (e.button) return;
-    rapi = false; s.pegang = [e.clientX, e.clientY]; s.vx = s.vy = 0;
+    s.pegang = [e.clientX, e.clientY]; s.vx = s.vy = 0;
     s.el.setPointerCapture(e.pointerId); s.el.classList.add('hold'); s.el.style.zIndex = String(++atas);
     if (!still) mulai();
   };
@@ -65,8 +65,6 @@ S.forEach((s) => {
     mulai();
   };
 });
-$('#acak').onclick = () => { rapi = false; S.forEach((s) => { s.vx = (Math.random() - .5) * 60; s.vy = (Math.random() - .5) * 44; }); mulai(); };
-$('#rapikan').onclick = () => { rapi = true; S.forEach((s) => (s.vx = s.vy = 0)); mulai(); };
 
 ukur();
 document.fonts.ready.then(ukur);

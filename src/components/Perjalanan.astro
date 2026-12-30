@@ -18,8 +18,7 @@ const luar = { target: '_blank', rel: 'noopener' };
   <a class="phys btn dark mt-8" href={`${GITHUB}?tab=repositories`} {...luar}>Lihat semua di GitHub</a>
 </div></div>
 <style>
-  .life { background: var(--color-ink); overflow: hidden; }
-  .life h2 { font-size: clamp(2.2rem, 5.2vw, 5.2rem); }
+  .life { background: var(--color-ink); --kontur: var(--color-iris); --tebal: .3; }
   .life .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 300px); gap: 40px; align-items: end; }
   .ava { border-radius: 44% 56% 52% 48%/54% 46% 54% 46%; overflow: hidden; }
   .ava img { width: 100%; }
@@ -32,7 +31,7 @@ const luar = { target: '_blank', rel: 'noopener' };
   .stop::before { content: ''; position: absolute; left: 8px; top: 7px; width: 20px; height: 20px; border-radius: 50%; background: var(--color-ink); border: 5px solid var(--color-lilac); z-index: 2; transition: transform .5s var(--pop); }
   .stop.on::before { background: var(--color-mint); border-color: var(--color-mint); transform: scale(1.35); }
   .stop h3 { margin: 2px 0 8px; } .stop span { color: var(--color-mint); font-weight: 600; } .stop p { color: var(--color-soft); }
-  .git { background: var(--color-mint); color: var(--color-ink); overflow-x: clip; }
+  .git { background: var(--color-mint); color: var(--color-ink); }
   .git .top { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 28px 60px; align-items: end; }
   .repos { margin-top: clamp(36px, 5vw, 70px); }
   .repos a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 110px; gap: 4px 32px; padding: 16px 22px; border-radius: 18px; align-items: baseline; transition: transform .35s var(--spring); }

@@ -3,22 +3,20 @@ import { $, $$, clamp, still, saatUkuranBerubah } from './dom';
 
 const stack = $('#stack'), cases = $$('.case'), faces = $$('.face');
 const pita = $('#tape'), lit = $('#lit'), kata = $$('span', lit), drips = $$<SVGElement>('.drip');
-const giant = $('#giant'), proto = $('#purwarupa');
 const road = $('#road'), isi = $('#isijalur'), isiSvg = $<SVGElement>('svg', isi), stops = $$('.stop');
 
 let H = 0, lebar = false, tapeW = 1, litT = 0, litH = 0, caseT: number[] = [], dripT: number[] = [];
-let giantT = 0, giantH = 0, vw = 0, roadT = 0, roadH = 0, ys: number[] = [];
+let roadT = 0, roadH = 0, ys: number[] = [];
 
 const ukur = () => {
   const y = scrollY, top = (e: Element) => e.getBoundingClientRect().top + y;
-  H = innerHeight; lebar = innerWidth > 1000; vw = innerWidth / 100;
+  H = innerHeight; lebar = innerWidth > 1000;
   tapeW = pita.scrollWidth / 4;
   litT = top(lit); litH = lit.offsetHeight;
   // kartu bersifat sticky, jadi posisi aslinya dihitung dari tumpukannya
   let t = top(stack);
   caseT = cases.map((c) => { const a = t; t += c.offsetHeight + 36; return a; });
   dripT = drips.map((d) => top(d.parentElement!));
-  giantT = top(proto); giantH = proto.offsetHeight;
   roadT = top(road); roadH = road.offsetHeight;
   const p = stops.map((s) => [s.offsetLeft + 18, s.offsetTop + 17, s.offsetTop + s.offsetHeight]);
   ys = p.map((a) => a[1]);
@@ -30,10 +28,12 @@ const ukur = () => {
   $$('path', road).forEach((x) => x.setAttribute('d', d));
 };
 
-let antre = false;
+// y mengejar posisi gulir sedikit demi sedikit, supaya geraknya tidak patah-patah saat roda mouse diputar
+let antre = false, y = scrollY;
 const frame = () => {
-  antre = false;
-  const y = scrollY;
+  y += (scrollY - y) * .18;
+  antre = Math.abs(scrollY - y) > .5;
+  if (antre) requestAnimationFrame(frame); else y = scrollY;
   if (y < H * 2) pita.style.transform = `translateX(${-((y * .45) % tapeW)}px)`;
   const p = (y + H * .82 - litT) / (litH + H * .22);
   kata.forEach((w, i) => w.classList.toggle('on', i / kata.length < p));
@@ -46,8 +46,6 @@ const frame = () => {
     const t = dripT[i] - y;
     if (t < H && t > -300) d.style.transform = `scaleY(${.35 + .75 * clamp((H - t) / (H * .9))})`;
   });
-  const g = giantT - y;
-  if (g < H && g + giantH > 0) giant.style.transform = `translateX(${((g / H) * 26 - 14) * vw}px)`;
   // jalur koral dibuka lewat dua geseran yang saling meniadakan, jadi garisnya sendiri diam
   const at = clamp(y + H * .66 - roadT, 0, roadH);
   isi.style.transform = `translateY(${at - roadH}px)`;
@@ -71,6 +69,9 @@ const io = new IntersectionObserver((es) => {
   es.forEach((e) => (e.isIntersecting ? terlihat.add(e.target.id) : terlihat.delete(e.target.id)));
   const kini = Object.entries(TANDA).findLast(([id]) => terlihat.has(id))?.[1];
   $$<HTMLAnchorElement>('#tautan a').forEach((a) => (a.hash === '#' + kini ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+  const a = document.querySelector<HTMLElement>('#tautan [aria-current]'), pil = $('#pil');
+  pil.style.opacity = a ? '1' : '0';
+  if (a) { pil.style.width = `${a.offsetWidth}px`; pil.style.transform = `translateX(${a.offsetLeft}px)`; }
 }, { rootMargin: '-40% 0px -60% 0px' });
 Object.keys(TANDA).forEach((id) => io.observe($('#' + id)));
 
