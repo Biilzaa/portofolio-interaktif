@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 
@@ -16,6 +16,11 @@ const satuFile = {
         .replace(/\/(?:images|fonts)\/[\w-]+\.(webp|woff2)/g, (p, ext) => `data:${MIME[ext]};base64,${baca(p, 'base64')}`);
       if (/_astro\//.test(html)) throw new Error('Masih ada berkas terpisah di satu file');
       writeFileSync(new URL('./Portofolio-Diwan.html', import.meta.url), html);
+
+      // Alamat relatif, supaya dist/ jalan di subfolder GitHub Pages maupun di domain sendiri.
+      writeFileSync(new URL('./index.html', dir), baca('/index.html', 'utf8').replace(/(href|src|srcset)="\/(?=\w)/g, '$1="'));
+      for (const f of readdirSync(new URL('./_astro/', dir)).filter((f) => f.endsWith('.css')))
+        writeFileSync(new URL('./_astro/' + f, dir), baca('/_astro/' + f, 'utf8').replace(/url\((["']?)\/(?=\w)/g, 'url($1../'));
     },
   },
 };
