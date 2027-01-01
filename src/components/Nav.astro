@@ -27,8 +27,8 @@ import Logo from './Logo.astro';
   .lompat:focus { transform: translateY(16px); }
   .nav { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 40; width: min(1120px, calc(100vw - 2 * var(--pad))); display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 10px; border-radius: 22px; }
   .brand { position: relative; display: flex; align-items: center; gap: 12px; min-height: 46px; padding-right: 8px; border-radius: 14px; }
-  .brand :global(svg) { transition: rotate .5s var(--pop); }
-  .brand:active :global(svg) { rotate: -14deg; }
+  .brand :global(img) { transition: rotate .5s var(--pop); }
+  .brand:active :global(img) { rotate: -14deg; }
   .brand b { display: block; font: 700 1rem/1.15 var(--font-display); letter-spacing: -.02em; white-space: nowrap; }
   .brand small { display: block; margin-top: 3px; font-size: .8rem; line-height: 1.1; color: var(--color-soft); }
   .laci { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 12px; }
@@ -51,7 +51,7 @@ import Logo from './Logo.astro';
   /* seberapa jauh halaman sudah dibaca */
   .jalur { position: absolute; left: 22px; right: 22px; bottom: 0; height: 3px; overflow: hidden; border-radius: 3px; }
   .jalur i { display: block; height: 100%; background: var(--color-coral); transform: scaleX(0); transform-origin: 0 0; }
-  @media (hover: hover) { nav a:not([aria-current]):hover, .alat button:not([aria-pressed='true']):hover { background: rgba(255, 255, 255, .18); } .brand:hover :global(svg) { rotate: -8deg; } }
+  @media (hover: hover) { nav a:not([aria-current]):hover, .alat button:not([aria-pressed='true']):hover { background: rgba(255, 255, 255, .18); } .brand:hover :global(img) { rotate: -8deg; } }
   @media (max-width: 900px) {
     .nav { left: 12px; right: 12px; width: auto; transform: none; background: rgba(13, 11, 33, .9); }
     .menu { display: block; }

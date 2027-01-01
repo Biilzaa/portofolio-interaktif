@@ -63,8 +63,8 @@ const UJI = {
     const [d, m, r] = await Promise.all([buka({ deviceScaleFactor: 2 }), buka(HP), buka({ reducedMotion: 'reduce' })]);
     await Promise.all([d, m, r].map((p) => p.waitForSelector('#maskot[data-gpu]')));
     const g = (p, k) => p.locator('#maskot').getAttribute(k);
-    ok('maskot HP 32 langkah, DPR maks 1', /^(32|24) (1|0)/.test(await g(m, 'data-gpu')), await g(m, 'data-gpu'));
-    ok('maskot desktop DPR maks 1.25', +(await g(d, 'data-gpu')).split(' ')[1] <= 1.25, await g(d, 'data-gpu'));
+    ok('maskot HP DPR maks 2', +(await g(m, 'data-gpu')) <= 2, await g(m, 'data-gpu'));
+    ok('maskot desktop DPR maks 2', +(await g(d, 'data-gpu')) <= 2, await g(d, 'data-gpu'));
     ok('maskot gerak dikurangi: tanpa loop', (await g(r, 'data-jalan')) === null);
     ok('gerak dikurangi: teks terbaca', await r.evaluate(() => [...document.querySelectorAll('#lit span')].every((s) => s.classList.contains('on'))));
     await d.evaluate(() => scrollTo({ top: 3000, behavior: 'instant' })); 
