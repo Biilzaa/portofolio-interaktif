@@ -2,7 +2,7 @@ import { $, $$, clamp, still, saatUkuranBerubah } from './dom';
 import { bunyi } from './suara';
 
 const area = $('.story'), wrap = $('.story .wrap');
-const S = $$('.stk').map((el) => ({ el, r: +el.dataset.r!, x: 0, y: 0, vx: 0, vy: 0, w: 0, h: 0, ox: 0, oy: 0, pegang: null as null | [number, number] }));
+const S = $$('.stk').map((el) => ({ el, r: +el.dataset.r!, x: 0, y: 0, vx: 0, vy: 0, w: 0, h: 0, ox: 0, oy: 0, jarak: 0, pegang: null as null | [number, number] }));
 let L = 0, R = 0, A = 0, B = 0, raf = 0, terakhir = 0, atas = 5;
 
 const ukur = () => {
@@ -48,16 +48,19 @@ const mulai = () => {
 S.forEach((s) => {
   s.el.onpointerdown = (e) => {
     if (e.button) return;
-    s.pegang = [e.clientX, e.clientY]; s.vx = s.vy = 0;
+    s.pegang = [e.clientX, e.clientY]; s.vx = s.vy = s.jarak = 0;
     s.el.setPointerCapture(e.pointerId); s.el.classList.add('hold'); s.el.style.zIndex = String(++atas);
     if (!still) mulai();
   };
   s.el.onpointermove = (e) => {
     if (!s.pegang) return;
     const dx = e.clientX - s.pegang[0], dy = e.clientY - s.pegang[1];
+    s.jarak += Math.hypot(dx, dy);
     s.x += dx; s.y += dy; s.vx = s.vx * .5 + dx * .5; s.vy = s.vy * .5 + dy * .5; s.pegang = [e.clientX, e.clientY];
     if (still) gambar();
   };
+  // habis ditarik bukan berarti ingin membuka tautannya
+  s.el.onclick = (e) => { if (s.jarak > 8) e.preventDefault(); s.jarak = 0; };
   s.el.onpointerup = s.el.onpointercancel = () => {
     if (!s.pegang) return;
     s.pegang = null; s.el.classList.remove('hold');

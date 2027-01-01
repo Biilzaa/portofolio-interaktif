@@ -15,7 +15,7 @@ const luar = { target: '_blank', rel: 'noopener' };
           <p class="small">HTML, CSS, dan JavaScript dalam satu berkas. Terinspirasi dari Papers, Please.</p>
           <div class="row"><a class="phys btn dark" href={GAME} {...luar}>Layar penuh</a><a class="phys btn" href={`${GITHUB}/pos-batas-lintang`} {...luar}>Kode</a></div>
         </div>
-        <div class="media"><div class="stage" id="stage">
+        <div class="media"><div class="stage miring" id="stage">
           <picture><source media="(max-width:767px)" srcset="/images/gamehp.webp" /><img src="/images/game.webp" alt="Tampilan game: pelintas di loket, dokumen di meja, dan baki cap" width="1280" height="800" loading="lazy" decoding="async" /></picture>
           <button class="play" id="play" aria-label="Mainkan Pos Batas Lintang di sini"><span class="phys">Mainkan</span></button>
         </div></div>
@@ -31,8 +31,8 @@ const luar = { target: '_blank', rel: 'noopener' };
         <div class="media">
           <div class="pilih" role="tablist" aria-label="Layar Apotek SuperApp">{LAYAR_APOTEK.map(([k, nama], i) => <button role="tab" id={`l-${k}`} aria-controls={`lp-${k}`} aria-selected={i ? 'false' : 'true'} tabindex={i ? -1 : 0}>{nama}</button>)}</div>
           {LAYAR_APOTEK.map(([k, nama, ket], i) => <div role="tabpanel" id={`lp-${k}`} aria-labelledby={`l-${k}`} hidden={i > 0}>
-            <button class="tablet" data-zoom={`${nama} di tablet`}><img src={`/images/apotek-${k}.webp`} alt={ket} width="1200" height="750" loading="lazy" decoding="async" /></button>
-            {k === 'dashboard' && <button class="hape" data-zoom="Dashboard di HP"><img src="/images/apotek-hp.webp" alt="Dashboard harian versi HP" width="390" height="844" loading="lazy" decoding="async" /></button>}
+            <button class="tablet miring" data-zoom={`${nama} di tablet`}><img src={`/images/apotek-${k}.webp`} alt={ket} width="1200" height="750" loading="lazy" decoding="async" /></button>
+            {k === 'dashboard' && <button class="hape miring" data-zoom="Dashboard di HP"><img src="/images/apotek-hp.webp" alt="Dashboard harian versi HP" width="390" height="844" loading="lazy" decoding="async" /></button>}
           </div>)}
         </div>
       </div></article>
@@ -45,8 +45,8 @@ const luar = { target: '_blank', rel: 'noopener' };
           <div class="row"><a class="phys btn mint" href={`${GITHUB}/ProjectDummyCPL`} {...luar}>Kode</a></div>
         </div>
         <div class="media">
-          <button class="shot s1" data-zoom="Halaman capaian CPL"><img src="/images/cpl.webp" alt="Halaman Capaian CPL Saya dengan bilah progres" width="1300" height="812" loading="lazy" decoding="async" /></button>
-          <button class="shot s2" data-zoom="Dashboard mahasiswa"><img src="/images/cplhome.webp" alt="Dashboard mahasiswa dengan daftar kelas" width="1000" height="625" loading="lazy" decoding="async" /></button>
+          <button class="shot s1 miring" data-zoom="Halaman capaian CPL"><img src="/images/cpl.webp" alt="Halaman Capaian CPL Saya dengan bilah progres" width="1300" height="812" loading="lazy" decoding="async" /></button>
+          <button class="shot s2 miring" data-zoom="Dashboard mahasiswa"><img src="/images/cplhome.webp" alt="Dashboard mahasiswa dengan daftar kelas" width="1000" height="625" loading="lazy" decoding="async" /></button>
         </div>
       </div></article>
     </div>
@@ -73,7 +73,7 @@ const luar = { target: '_blank', rel: 'noopener' };
   .play span { --f: var(--color-coral); --e: #a93d22; --d: 10px; font: 800 1.08rem/1 var(--font-display); width: 148px; height: 148px; border-radius: 50%; display: grid; place-items: center; }
   .play:active span { transform: translateY(10px); } .play:active span::before { transform: none; }
   .play:focus-visible { outline-offset: -8px; color: #fff; }
-  .shot { position: absolute; border-radius: 16px; overflow: hidden; cursor: zoom-in; box-shadow: 0 18px 40px rgba(13, 11, 33, .35); transition: transform .45s var(--pop); }
+  .shot { position: absolute; border-radius: 16px; overflow: hidden; cursor: zoom-in; box-shadow: 0 18px 40px rgba(13, 11, 33, .35); transition: transform .45s var(--pop), translate .45s var(--pop); }
   .shot img { width: 100%; }
   .a .media { display: flex; flex-direction: column; gap: 16px; }
   .pilih { display: flex; gap: 4px; align-self: start; max-width: 100%; padding: 5px; border-radius: 16px; background: var(--color-ink); color: #fff; }
@@ -84,9 +84,15 @@ const luar = { target: '_blank', rel: 'noopener' };
   .tablet img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
   .hape { position: absolute; right: 0; bottom: 0; height: 74%; border: 7px solid var(--color-ink); border-radius: 26px; overflow: hidden; cursor: zoom-in; rotate: 4deg; box-shadow: 0 18px 40px rgba(13, 11, 33, .35); transition: transform .45s var(--pop); }
   .hape img { height: 100%; width: auto; max-width: none; }
-  .c .s1 { right: 0; top: 0; width: 88%; transform: rotate(1.4deg); }
-  .c .s2 { left: 0; bottom: 0; width: 62%; transform: rotate(-3deg); }
-  @media (hover: hover) { .face :is(.shot, .tablet, .hape):hover { transform: translateY(-10px); z-index: 5; } }
+  .c .s1 { right: 0; top: 0; width: 88%; rotate: 1.4deg; }
+  .c .s2 { left: 0; bottom: 0; width: 62%; rotate: -3deg; }
+  /* warna sementara sampai gambarnya selesai dimuat */
+  .shot, .tablet, .hape { background: #fff; }
+  .stage, .shot, .tablet, .hape { will-change: transform; }
+  .stage { transition: transform .45s var(--pop); }
+  @media (hover: hover) { .face :is(.shot, .tablet, .hape):hover { translate: 0 -10px; z-index: 5; } }
+  .play span { animation: denyut 2.2s ease-in-out infinite; }
+  @keyframes denyut { 50% { scale: 1.08; } }
   #zoom { max-width: min(94vw, 1280px); max-height: 92dvh; }
   #zoom :global(img) { max-height: 76dvh; width: auto; border-radius: 18px; margin-inline: auto; }
   .bar { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 6px 6px 18px; font: 700 1.3rem var(--font-display); }
@@ -96,5 +102,5 @@ const luar = { target: '_blank', rel: 'noopener' };
     .media { aspect-ratio: 16/11; }
     .face .row { margin-top: 4px; }
   }
-  @media (max-width: 767px) { .g .media { aspect-ratio: 10/15; } .a .media { aspect-ratio: 1 / .88; } .pilih { align-self: stretch; } .pilih button { flex: 1; padding: 6px 4px; font-size: .86rem; } .tablet { border-width: 6px; border-radius: 16px; } .hape { height: 62%; border-width: 5px; border-radius: 18px; } }
+  @media (max-width: 767px) { .g .media { aspect-ratio: 10/13; } .play { place-items: end center; padding-bottom: 26px; } .play span { width: 118px; height: 118px; font-size: .95rem; } .a .media { aspect-ratio: auto; } .a [role='tabpanel'] { flex: none; } .tablet { position: relative; } .hape { position: absolute; } .pilih { align-self: stretch; } .pilih button { flex: 1; padding: 6px 4px; font-size: .86rem; } .tablet { border-width: 6px; border-radius: 16px; } .hape { height: 92%; right: 4px; border-width: 5px; border-radius: 18px; } }
 </style>

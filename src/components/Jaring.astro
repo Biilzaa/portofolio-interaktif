@@ -1,48 +1,50 @@
 ---
-// Peta keahlian: tiap keahlian tersambung ke proyek yang memakainya.
-import { KEAHLIAN, SIMPUL } from '../data/konten';
-const semua = [...SIMPUL.map(([id, nama, isi, tuju, label, tab, pos]) => ({ id, induk: 'inti', nama, isi, tuju, label, tab, pos, warna: '' })), ...KEAHLIAN.map(([nama, isi, induk, warna, pos]) => {
-  const [, , , tuju, label, tab] = SIMPUL.find((s) => s[0] === induk)!;
-  return { id: '', induk, nama, isi, tuju, label, tab, pos, warna };
-})];
-const awal = semua.find((s) => s.nama === 'COBIT 2019')!;
+// Peta keahlian: tiga bidang, tiap keahlian punya penjelasan dan tautan ke buktinya.
+import { KEAHLIAN } from '../data/konten';
+import Logo from './Logo.astro';
+let n = 0;
+const bidang = KEAHLIAN.map(([nama, warna, isi]) => {
+  const hub = ++n;
+  return { nama, warna, hub, isi: isi.map(([judul, ket, tuju, label, tab], i) => ({ judul, ket, tuju, label, tab, induk: i ? n++ : (n++, hub) })) };
+});
+const awal = bidang[0].isi[0];
 ---
 <div class="sec skill" id="skill"><div class="wrap">
   <div>
     <h2>Keahlian</h2>
-    <p class="mt-4">Tiap keahlian tersambung ke proyek yang memakainya. Tekan untuk membaca, atau tarik jaringnya.</p>
-    <div class="read" aria-live="polite"><h3 id="kt">{awal.nama}</h3><p id="kd">{awal.isi}</p><a class="phys btn" id="kl" href={awal.tuju}>{awal.label}</a></div>
+    <p class="mt-4">Tiga bidang yang saya pelajari. Tekan satu keahlian untuk melihat dipakai di mana.</p>
+    <div class="read" id="baca"><h3 id="kt">{awal.judul}</h3><p id="kd">{awal.ket}</p><a class="phys btn" id="kl" href={awal.tuju}>{awal.label}</a></div>
   </div>
-  <div class="jaring" id="jaring" role="group" aria-label="Peta keahlian dan proyek">
+  <div class="jaring" id="jaring" role="group" aria-label="Peta keahlian">
     <svg aria-hidden="true"></svg>
-    <span class="simpul inti" data-id="inti" style="--x:50;--y:50;--mx:50;--my:41"><svg width="58" height="58" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#9EFFD6"></rect><rect x="5" y="8" width="26" height="19" rx="7" fill="#0D0B21"></rect><g class="pupil" fill="#9EFFD6"><circle class="eye" cx="13" cy="17.5" r="3"></circle><circle class="eye" cx="23" cy="17.5" r="3"></circle></g></svg></span>
-    {semua.map((s) => <button class:list={['simpul', s.id ? 'proyek' : 'ahli']} aria-pressed={s === awal ? 'true' : 'false'} style={`--x:${s.pos[0]};--y:${s.pos[1]};--mx:${s.pos[2]};--my:${s.pos[3]}${s.warna && `;--f:var(--color-${s.warna})`}${s.warna === 'ink' ? ';color:#fff' : ''}`} data-id={s.id || undefined} data-induk={s.induk} data-isi={s.isi} data-href={s.tuju} data-label={s.label} data-tab={s.tab}>{s.nama}</button>)}
+    <span class="simpul inti"><Logo ukuran={64} /></span>
+    {bidang.map(({ nama, warna, isi }) => <div class="kolom" style={`--f:var(--color-${warna})`}>
+      <span class="simpul hub" data-induk="0">{nama}</span>
+      {isi.map((s) => <button class="simpul" aria-pressed={s === awal ? 'true' : 'false'} data-induk={s.induk} data-isi={s.ket} data-href={s.tuju} data-label={s.label} data-tab={s.tab}>{s.judul}</button>)}
+    </div>)}
   </div>
 </div></div>
 <style>
   .skill { background: var(--color-iris); color: #fff; }
-  .wrap { display: grid; grid-template-columns: minmax(0, .74fr) minmax(0, 1.4fr); gap: clamp(28px, 3vw, 56px); align-items: center; }
+  .wrap { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: clamp(32px, 5vw, 90px); align-items: center; }
   h2 { font-size: clamp(2.1rem, 4vw, 3.9rem); }
-  .read { margin-top: 34px; min-height: 240px; }
+  .read { margin-top: 34px; min-height: 230px; }
   .read h3 { color: var(--color-mint); font-size: clamp(1.7rem, 2.6vw, 2.4rem); }
   .read p { margin: 12px 0 18px; font-size: 1.12rem; }
-  .jaring { position: relative; height: clamp(520px, 44vw, 640px); }
+  .jaring { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px clamp(8px, 2vw, 28px); justify-items: stretch; }
   .jaring > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-  .jaring :global(line) { stroke: #fff; stroke-opacity: .28; stroke-width: 2; }
-  /* data yang mengalir di sambungan yang sedang dipilih */
-  .jaring :global(line.nyala) { stroke: var(--color-mint); stroke-opacity: 1; stroke-width: 4; stroke-dasharray: 10 8; animation: alir .7s linear infinite; }
-  .simpul { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); translate: -50% -50%; white-space: nowrap; }
-  button { min-height: 46px; padding: 8px 18px; border-radius: 99px; font-weight: 700; font-size: clamp(.92rem, 1.1vw, 1.05rem); color: var(--color-ink); background: var(--f); box-shadow: 0 5px 0 rgba(13, 11, 33, .35); cursor: grab; user-select: none; touch-action: pan-y; transition: scale .4s var(--pop), box-shadow .3s; }
-  .proyek { --f: var(--color-ink2); color: #fff; font-family: var(--font-display); border-radius: 16px; min-height: 54px; box-shadow: inset 0 0 0 2px var(--color-lilac), 0 5px 0 rgba(13, 11, 33, .35); }
+  .jaring :global(path.garis) { fill: none; stroke: #fff; stroke-opacity: .32; stroke-width: 3; }
+  /* data mengalir dari logo sampai ke keahlian yang dipilih */
+  .jaring :global(path.nyala) { stroke: var(--color-mint); stroke-opacity: 1; stroke-width: 5; stroke-dasharray: 12 9; animation: alir .7s linear infinite; }
+  .simpul { position: relative; }
+  .inti { grid-column: 1/-1; justify-self: center; line-height: 0; }
+  .kolom { display: grid; gap: 18px; align-content: start; }
+  .hub { display: grid; place-items: center; min-height: 64px; padding: 8px; margin-bottom: 8px; text-align: center; font: 700 clamp(.8rem, 1.25vw, 1.15rem)/1.15 var(--font-display); border-radius: 18px; background: var(--color-ink); }
+  button { min-height: 54px; padding: 8px 6px; border-radius: 16px; font-weight: 700; font-size: clamp(.8rem, 1.2vw, 1.08rem); line-height: 1.15; color: var(--color-ink); background: var(--f); box-shadow: 0 6px 0 rgba(13, 11, 33, .35); cursor: grab; user-select: none; touch-action: pan-y; transition: scale .4s var(--pop), box-shadow .3s; }
   button.hold { cursor: grabbing; z-index: 5; }
-  [aria-pressed='true'], .terkait { scale: 1.1; z-index: 3; }
-  [aria-pressed='true'] { box-shadow: 0 0 0 4px var(--color-iris), 0 0 0 8px var(--color-mint); }
-  @media (hover: hover) { button:hover { scale: 1.1; z-index: 4; } }
-  @keyframes alir { to { stroke-dashoffset: -18; } }
-  @media (max-width: 1000px) { .wrap { grid-template-columns: minmax(0, 1fr); } .read { min-height: 200px; } }
-  @media (max-width: 767px) {
-    .jaring { height: 660px; }
-    .simpul { left: calc(var(--mx) * 1%); top: calc(var(--my) * 1%); }
-    button { font-size: .8rem; padding: 6px 11px; } .proyek { min-height: 46px; }
-  }
+  [aria-pressed='true'] { scale: 1.05; z-index: 3; box-shadow: 0 0 0 4px var(--color-iris), 0 0 0 8px #fff; }
+  @media (hover: hover) { button:hover { scale: 1.05; z-index: 4; } }
+  @keyframes alir { to { stroke-dashoffset: -21; } }
+  @media (max-width: 1000px) { .wrap { grid-template-columns: minmax(0, 1fr); } .read { margin-top: 26px; min-height: 214px; } }
+  @media (max-width: 767px) { .jaring { row-gap: 32px; } .kolom { gap: 15px; } button { border-radius: 14px; } }
 </style>

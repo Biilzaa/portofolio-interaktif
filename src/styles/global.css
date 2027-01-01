@@ -51,7 +51,7 @@
   .btn.mint { --f: var(--color-mint); --e: #3fa07b; }
   .btn.dark { --f: var(--color-ink); --e: #06050f; color: var(--color-chalk); }
 
-  /* kaca: hanya navbar, modal 10 gaya, dan palet perintah */
+  /* kaca: hanya navbar dan palet perintah */
   .glass { color: var(--color-chalk); background: rgba(13, 11, 33, .74); -webkit-backdrop-filter: blur(18px) saturate(1.7); backdrop-filter: blur(18px) saturate(1.7); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .34), inset 0 -1px 0 rgba(255, 255, 255, .08), inset 0 0 0 1px rgba(255, 255, 255, .07), 0 12px 30px rgba(13, 11, 33, .35); }
   .kilau { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
   .kilau::before { content: ''; position: absolute; left: -130px; top: -130px; width: 260px; height: 260px; background: radial-gradient(closest-side, rgba(255, 255, 255, .2), transparent); opacity: 0; transform: translate(var(--gx, 0), var(--gy, 0)); transition: opacity .3s; }
@@ -70,9 +70,13 @@
 @keyframes hanyut { from { transform: translateY(-80px); } to { transform: translateY(80px); } }
 @supports (animation-timeline: view()) { .sec::before { animation: hanyut linear both; animation-timeline: view(); } }
 
-/* mata maskot */
-.eye { transition: r .12s; }
-.pupil { transition: transform .25s var(--spring); }
+/* Safari lama dan Firefox belum bisa mengikat animasi ke gulir, jadi konturnya hanyut sendiri */
+@supports not (animation-timeline: view()) { .sec::before { animation: hanyut 18s ease-in-out infinite alternate; } }
+
+/* dipasang oleh gerak.ts */
+.tunda { opacity: 0; }
+.muncul { animation: muncul .8s var(--spring) backwards; }
+@keyframes muncul { from { opacity: 0; translate: var(--mx, 0) 50px; scale: .94; } }
 
 @media (hover: hover) {
   .phys:not(:active, [aria-pressed='true'], .down):hover { transform: translateY(2px); }

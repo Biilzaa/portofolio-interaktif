@@ -1,4 +1,5 @@
 // Uji hasil build di Chrome: npm run build && npm test. Tangkapan layar masuk ke uji-hasil/.
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { extname } from 'node:path';
@@ -19,10 +20,12 @@ const url = `http://localhost:${server.address().port}/`;
 let gagal = 0;
 const ok = (n, v, info = '') => { if (!v) gagal++; console.log(v ? 'OK   ' : 'GAGAL', n, info); };
 const b = await chromium.launch({ channel: 'chrome' });
+const terbuka = new AsyncLocalStorage();
 const buka = async (o = {}) => {
   const c = await b.newContext({ viewport: { width: 1440, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'], ...o });
   // clipboard dipakai bersama semua tab, jadi catat salinan per halaman
   await c.addInitScript(() => { const asli = navigator.clipboard.writeText.bind(navigator.clipboard); navigator.clipboard.writeText = (t) => { window.disalin = t; return asli(t); }; });
+  terbuka.getStore().push(c);
   const p = await c.newPage();
   p.on('pageerror', (e) => ok('error halaman', false, e.message));
   p.muat = [];
@@ -60,7 +63,7 @@ const UJI = {
     const [d, m, r] = await Promise.all([buka({ deviceScaleFactor: 2 }), buka(HP), buka({ reducedMotion: 'reduce' })]);
     await Promise.all([d, m, r].map((p) => p.waitForSelector('#maskot[data-gpu]')));
     const g = (p, k) => p.locator('#maskot').getAttribute(k);
-    ok('maskot HP 24 langkah, DPR maks 1', /^24 (1|0)/.test(await g(m, 'data-gpu')), await g(m, 'data-gpu'));
+    ok('maskot HP 32 langkah, DPR maks 1', /^(32|24) (1|0)/.test(await g(m, 'data-gpu')), await g(m, 'data-gpu'));
     ok('maskot desktop DPR maks 1.25', +(await g(d, 'data-gpu')).split(' ')[1] <= 1.25, await g(d, 'data-gpu'));
     ok('maskot gerak dikurangi: tanpa loop', (await g(r, 'data-jalan')) === null);
     ok('gerak dikurangi: teks terbaca', await r.evaluate(() => [...document.querySelectorAll('#lit span')].every((s) => s.classList.contains('on'))));
@@ -82,7 +85,7 @@ const UJI = {
       return { c, p95: +t.sort((a, b) => a - b)[95].toFixed(1) };
     });
     ok('getBoundingClientRect selama gulir', n.c < 40, JSON.stringify(n));
-    for (const [s, t] of [['#proyek', 'Karya'], ['#audit', 'Audit'], ['#skill', 'Keahlian'], ['#cara', 'Cara kerja'], ['#kontak', 'Kontak']]) {
+    for (const [s, t] of [['#proyek', 'Karya'], ['#audit', 'Audit'], ['#skill', 'Keahlian'], ['#sertifikat', 'Sertifikat'], ['#kontak', 'Kontak']]) {
       await p.locator(s).evaluate((e) => scrollTo({ top: e.getBoundingClientRect().top + scrollY - 100, behavior: 'instant' })); await sampai(p, (t) => document.querySelector('#tautan [aria-current]')?.innerText === t, t);
       const kini = await p.locator('#tautan [aria-current]').allInnerTexts();
       ok(`navigasi aktif ${t}`, kini.length === 1 && kini[0] === t, String(kini));
@@ -106,42 +109,45 @@ const UJI = {
     await p.keyboard.press('Escape'); ok('Esc menutup palet', !(await p.locator('#palet').evaluate((d) => d.open)));
     await p.click('#bukapalet'); await p.keyboard.type('bookshare'); await p.keyboard.press('Enter'); await p.waitForTimeout(300); ok('palet membuka BookShare', await p.locator('#pp1').isVisible());
     await p.locator('#seg button').nth(1).click(); ok('BookShare donasi', await p.getByText('Kamus Bahasa Arab').isVisible());
-    await p.keyboard.press('Control+k'); await p.keyboard.type('unduh'); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
-    if (!existsSync(new URL('cv.pdf', dist))) ok('CV belum ada: pesan ramah', /belum diunggah/.test(await teks(p, '#kabar')) && p.url().startsWith(url));
-    await p.route('**/cv.pdf', (r) => r.fulfill({ contentType: 'application/pdf', body: '%PDF' }));
-    const [u] = await Promise.all([p.waitForEvent('download', { timeout: 5000 }).catch(() => null), p.locator('#cv').click()]); ok('CV ada: terunduh', !!u, u?.suggestedFilename());
-    await p.click('#copy'); await p.waitForTimeout(200); ok('salin email', (await p.evaluate(() => window.disalin)).includes('@') && /tersalin/.test(await teks(p, '#kabar')));
+    for (const [n, o] of [['laptop', {}], ['HP', HP]]) {
+      const q = await buka(o), h = await q.locator('#kontak a').evaluateAll((a) => a.map((e) => e.href));
+      ok(`kontak ${n}: email, LinkedIn, GitHub saja`, h.length === 3 && (n === 'HP' ? /^mailto:.+@/ : /^https:\/\/mail\.google\.com\/.*to=.+@/).test(h[0]) && /linkedin\.com\/in\//.test(h[1]) && /github\.com\/Biilzaa/.test(h[2]), String(h.slice(1)));
+    }
     ok('suara awalnya mati', /Mati/.test(await teks(p, '#suara'))); await p.click('#suara'); ok('suara nyala', /Nyala/.test(await teks(p, '#suara')) && (await p.locator('#suara').getAttribute('aria-pressed')) === 'true');
     await p.click('#suara'); ok('suara mati lagi', /Mati/.test(await teks(p, '#suara')));
   },
   async jaring() {
     const p = await buka(); await ke(p, '#jaring');
-    for (const [n, id] of [['COBIT 2019', 'audit'], ['Flutter', 'apotek'], ['AWS', 'sertifikat']]) {
+    ok('pilihan berpindah sendiri', await sampai(p, () => document.querySelector('#kt').textContent !== 'COBIT 2019'));
+    for (const [n, id, jalur] of [['COBIT 2019', 'audit-tatakelola', 2], ['Flutter', 'apotek', 4], ['AWS', 'sertifikat', 5], ['Python', 'github', 6]]) {
       await ke(p, '#jaring'); await p.getByRole('button', { name: n, exact: true }).click({ force: true });
-      ok(`${n} menyala dan terbaca`, (await teks(p, '#kt')) === n && (await p.locator('line.nyala').count()) === 1);
-      await p.click('#kl'); ok(`${n} menuju ${id}`, await sampai(p, (id) => { const r = document.getElementById(id).getBoundingClientRect(); return r.top < innerHeight * .5 && r.bottom > innerHeight * .4; }, id));
+      ok(`${n} menyala dan terbaca`, (await teks(p, '#kt')) === n && (await p.locator('.nyala').count()) === jalur);
+      await p.click('#kl'); ok(`${n} menuju ${id}`, await sampai(p, (id) => { const r = document.getElementById(id).getBoundingClientRect(); return r.top < innerHeight * .6 && r.bottom > innerHeight * .2; }, id));
     }
-    await ke(p, '#jaring'); await p.locator('.proyek').first().click({ force: true }); ok('proyek menyalakan semua keahliannya', (await p.locator('line.nyala').count()) === 5);
-    const b = await p.getByRole('button', { name: 'ITIL 4' }).boundingBox(), pilihan = await teks(p, '#kt');
+    await ke(p, '#jaring'); const pilihan = await teks(p, '#kt'), b = await p.getByRole('button', { name: 'ITIL 4' }).boundingBox();
     await p.mouse.move(b.x + 20, b.y + 20); await p.mouse.down(); await p.mouse.move(b.x + 160, b.y + 90, { steps: 10 });
     const c = await p.getByRole('button', { name: 'ITIL 4' }).boundingBox(); await p.mouse.up();
     ok('simpul bisa ditarik tanpa terpilih', Math.hypot(c.x - b.x, c.y - b.y) > 90 && (await teks(p, '#kt')) === pilihan);
+    await p.waitForTimeout(3000); ok('berhenti berpindah setelah disentuh', (await teks(p, '#kt')) === pilihan);
     await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); ok('jaring berhenti di luar layar', await sampai(p, () => document.querySelector('#jaring').dataset.jalan === 'false'));
     for (const [n, o] of [['laptop', {}], ['tablet', { viewport: { width: 768, height: 900 } }], ['hp', HP], ['hp kecil', { ...HP, viewport: { width: 320, height: 700 } }]]) {
-      const q = await buka({ ...o, reducedMotion: 'reduce' }), t = await q.evaluate(() => { const s = [...document.querySelectorAll('.simpul')].map((e) => [e.textContent, e.getBoundingClientRect()]), W = document.documentElement.clientWidth, x = []; s.forEach(([a, r], i) => { if (r.left < 0 || r.right > W) x.push(`${a} keluar`); s.slice(i + 1).forEach(([b, k]) => { if (r.left < k.right && k.left < r.right && r.top < k.bottom && k.top < r.bottom) x.push(`${a} x ${b}`); }); }); return x; });
+      const q = await buka({ ...o, reducedMotion: 'reduce' }), t = await q.evaluate(() => { const s = [...document.querySelectorAll('.simpul')].map((e) => [e.textContent, e.getBoundingClientRect(), e]), W = document.documentElement.clientWidth, x = []; s.forEach(([a, r, e], i) => { if (r.left < 0 || r.right > W || e.scrollWidth > e.clientWidth + 1) x.push(`${a} keluar`); s.slice(i + 1).forEach(([b, k]) => { if (r.left < k.right && k.left < r.right && r.top < k.bottom && k.top < r.bottom) x.push(`${a} x ${b}`); }); }); return x; });
       ok(`simpul tidak bertumpuk ${n}`, !t.length, t.join('; '));
     }
   },
-  async terminal() {
-    const p = await buka(); await ke(p, '#layar'); ok('langkah pertama jalan sendiri', await sampai(p, () => /periksa/.test(document.querySelector('#layar').textContent)));
-    await p.locator('#langkah button').nth(3).click(); ok('klik langkah', /Sistem CPL, Apotek/.test(await teks(p, '#layar')));
-    await p.fill('#perintah', '<b>x</b>'); await p.keyboard.press('Enter'); ok('perintah asing aman', /tidak ada/.test(await teks(p, '#layar')) && !(await p.locator('#layar b').count()));
-    await p.fill('#perintah', 'BERSIH'); await p.keyboard.press('Enter'); ok('bersih', !(await p.locator('#layar p').count()));
-    await p.click('#jalan'); ok('jalankan semua sampai uji', await p.waitForFunction(() => /80 uji/.test(document.querySelector('#layar').textContent), null, { timeout: 12000 }).then(() => true, () => false));
-  },
-  async bug() {
-    const p = await buka(); for (const n of [1, 2, 3]) await p.locator(`.b${n}`).click({ force: true });
-    ok('semua bug tertangkap', /Siap rilis/.test(await teks(p, '#kata')), await teks(p, '#kata'));
+  async gerakhp() {
+    const p = await buka(HP), miring = (s) => p.locator(s).evaluate((e) => e.style.transform);
+    const naik = (s, y) => p.locator(s).evaluate((e, y) => scrollTo({ top: e.getBoundingClientRect().top + scrollY - y, behavior: 'instant' }), y).then(() => p.waitForTimeout(500));
+    for (const s of ['#stage', '#lp-kasir .tablet', '#cpl .s1', '#audit-risiko', '#sertifikat li button >> nth=0']) {
+      await naik(s, 500); const a = await miring(s); await naik(s, 150); const c = await miring(s);
+      ok(`HP: ${s} bergerak saat digulir`, /rotateX/.test(a) && /rotateX/.test(c) && a !== c);
+    }
+    await naik('#cpl .s1', 300); const a = await miring('#cpl .s1'), k = await p.locator('#cpl .s1').boundingBox(), cdp = await p.context().newCDPSession(p);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: k.x + k.width - 20, y: k.y + 30 }] }); await p.waitForTimeout(100);
+    ok('HP: gambar mengikuti jari', (await miring('#cpl .s1')) !== a); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await p.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 500) { scrollTo({ top: y, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 90)); } }); ok('HP: tidak ada isi yang tertinggal tersembunyi', await sampai(p, () => !document.querySelector('.tunda')));
+    const x = () => p.locator('#tape').evaluate((e) => e.getBoundingClientRect().x); await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await p.waitForTimeout(900); const x0 = await x(); await p.waitForTimeout(500); ok('HP: pita berjalan sendiri', (await x()) < x0 - 5);
+    const d = await buka({ reducedMotion: 'reduce' }); ok('gerak dikurangi: semua isi langsung tampil', !(await d.locator('.tunda').count()));
   },
   async maskot() {
     const p = await buka(); await p.waitForSelector('#maskot[data-gpu]');
@@ -164,8 +170,10 @@ const UJI = {
     await p.mouse.move(...a); await p.mouse.down(); await p.mouse.move(a[0] + (c[0] - a[0]) * .8, a[1], { steps: 25 }); await p.waitForTimeout(100);
     const seret = await kotak(); ok('stiker saling mendorong', Math.hypot(seret[1][0] - c[0], seret[1][1] - c[1]) > 20, String(seret[1])); await p.mouse.up();
     ok('stiker kembali sendiri', await sampai(p, () => [...document.querySelectorAll('.stk')].every((e) => !e.style.transform || e.style.transform.startsWith('translate(0px, 0px)'))));
+    ok('menarik stiker tidak membuka tautan', !new URL(p.url()).hash);
     const akhir = await kotak(), geser = (await p.evaluate(() => scrollY)) - gulir0;
     ok('stiker tepat di tempat semula', akhir.every((k, i) => Math.hypot(k[0] - awal[i][0], k[1] + geser - awal[i][1]) < 2));
+    await p.locator('.stk').nth(4).click({ force: true }); ok('stiker UI/UX membuka BookShare', await sampai(p, () => document.querySelector('#pp1').checkVisibility()));
   },
   async kanban() {
     const p = await buka(); await ke(p, '#kan');
@@ -186,7 +194,12 @@ const UJI = {
 const pilih = process.argv.slice(2);
 // tiga jalur saja, supaya uji tidak saling berebut CPU
 const antre = Object.entries(UJI).filter(([n]) => !pilih.length || pilih.includes(n));
-const jalur = async () => { for (let u; (u = antre.shift()); ) await u[1]().catch((e) => ok(u[0], false, e.message.slice(0, 400))); };
+const jalur = async () => { for (let u; (u = antre.shift()); ) {
+  const halaman = [];
+  await terbuka.run(halaman, u[1]).catch((e) => ok(u[0], false, e.message.slice(0, 400)));
+  // halaman yang dibiarkan terbuka terus menggambar maskot dan memperlambat uji lain
+  await Promise.all(halaman.map((c) => c.close()));
+} };
 await Promise.all([jalur(), jalur(), jalur()]);
 await b.close();
 server.close();

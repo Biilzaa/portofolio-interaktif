@@ -10,4 +10,5 @@ Website portofolio Muhammad Diwan Alfarabi untuk perekrut kerja dan magang. Astr
 - Jangan menambah fakta yang tidak ada di CV atau GitHub pemilik. Jangan menampilkan nomor HP.
 - Isi kanban, layar BookShare, dan avatar adalah ilustrasi. Tangkapan layar memakai data contoh.
 - Selera pemilik: berwarna, taktil, tidak polos, gerak halus, tetapi tetap ringan dan mudah dibaca.
-- CV ditaruh di `public/cv.pdf`.
+- Tombol CV sengaja dihapus dulu. Kalau diminta lagi, CV ditaruh di `public/cv.pdf`.
+- Gerak harus hidup juga di HP: pakai gulir dan jari (`src/scripts/gerak.ts`), jangan hanya hover.

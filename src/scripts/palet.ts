@@ -26,7 +26,7 @@ const jalankan = (o?: HTMLElement) => {
   if (a[0] === '#') { if (o.dataset.tab) pilihTab(o.dataset.tab); lompat(a); }
   else if (a === 'main') { lompat('#game'); document.querySelector<HTMLElement>('#play')?.click(); }
   else if (a === 'suara') gantiSuara();
-  else $(a === 'email' ? '#copy' : '#cv').click();
+  else $('#email').click();
 };
 const bukaPalet = () => { cari.value = ''; saring(); buka(palet); cari.focus(); };
 

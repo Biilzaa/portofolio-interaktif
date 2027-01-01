@@ -1,22 +1,27 @@
-// Peta keahlian yang lentur: tiap simpul diikat pegas ke tempat asalnya dan ke tetangganya.
+// Peta keahlian yang lentur: tiap simpul diikat pegas ke tempatnya dan ke simpul di atasnya.
 import { $, $$, layarKecil, saatUkuranBerubah, still } from './dom';
 import { bunyi } from './suara';
 
 const wadah = $('#jaring'), svg = $<SVGElement>('#jaring > svg'), tuju = $<HTMLAnchorElement>('#kl');
 const S = $$('.simpul', wadah).map((el, i) => ({ el, i, ax: 0, ay: 0, x: 0, y: 0, vx: 0, vy: 0, tahan: false }));
 const G = S.filter((s) => s.el.dataset.induk).map((s) => {
-  const garis = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  const garis = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  garis.setAttribute('class', 'garis');
   svg.append(garis);
-  return { garis, a: S.find((o) => o.el.dataset.id === s.el.dataset.induk)!, b: s };
+  return { garis, a: S[+s.el.dataset.induk!], b: s };
 });
+const T = S.filter((s) => s.el.tagName === 'BUTTON');
+// sebelum disentuh, pilihannya berpindah sendiri
+let kini = T[0], tur = 0, dipakai = false;
 let raf = 0, tampak = false, kx = -999, ky = -999;
 
-const ukur = () => { S.forEach((s) => { s.ax = s.el.offsetLeft; s.ay = s.el.offsetTop; }); gambar(); };
+const ukur = () => { S.forEach((s) => { s.ax = s.el.offsetLeft + s.el.offsetWidth / 2; s.ay = s.el.offsetTop + s.el.offsetHeight / 2; }); gambar(); };
 const gambar = () => {
   S.forEach((s) => (s.el.style.transform = `translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px)`));
   G.forEach(({ garis, a, b }) => {
-    garis.setAttribute('x1', (a.ax + a.x).toFixed(1)); garis.setAttribute('y1', (a.ay + a.y).toFixed(1));
-    garis.setAttribute('x2', (b.ax + b.x).toFixed(1)); garis.setAttribute('y2', (b.ay + b.y).toFixed(1));
+    const [x1, y1, x2, y2] = [a.ax + a.x, a.ay + a.y, b.ax + b.x, b.ay + b.y].map((n) => +n.toFixed(1));
+    // dari logo ke tiap bidang garisnya siku, ke bawahnya lurus
+    garis.setAttribute('d', a.i ? `M${x1} ${y1}L${x2} ${y2}` : `M${x1} ${y1}V${(y1 + y2) / 2}H${x2}V${y2}`);
   });
 };
 const loop = (t: number) => {
@@ -28,8 +33,8 @@ const loop = (t: number) => {
     if (s.tahan) { s.vx = s.vy = 0; return; }
     // mengambang pelan, dan menyingkir sedikit dari kursor
     const mx = s.ax + s.x - kx, my = s.ay + s.y - ky, d = Math.hypot(mx, my) || 1, dorong = d < 150 ? (1 - d / 150) * .35 : 0;
-    s.vx = (s.vx + (Math.sin(t / 1100 + s.i * 1.7) * 5 - s.x) * .03 + (mx / d) * dorong) * .88;
-    s.vy = (s.vy + (Math.cos(t / 1300 + s.i * 2.3) * 5 - s.y) * .03 + (my / d) * dorong) * .88;
+    s.vx = (s.vx + (Math.sin(t / 1100 + s.i * 1.7) * 3 - s.x) * .03 + (mx / d) * dorong) * .88;
+    s.vy = (s.vy + (Math.cos(t / 1300 + s.i * 2.3) * 3 - s.y) * .03 + (my / d) * dorong) * .88;
     s.x += s.vx; s.y += s.vy;
   });
   gambar();
@@ -40,32 +45,37 @@ const atur = () => {
   if (jalan && !raf) raf = requestAnimationFrame(loop);
   else if (!jalan) { cancelAnimationFrame(raf); raf = 0; }
   wadah.dataset.jalan = String(jalan);
+  clearInterval(tur);
+  if (jalan && !dipakai) tur = window.setInterval(() => pilih(T[(T.indexOf(kini) + 6) % T.length]), 2600);
 };
 
 const pilih = (s: (typeof S)[0]) => {
-  const { id, induk, isi, href, label, tab } = s.el.dataset;
-  S.forEach((o) => { if (o.el.tagName === 'BUTTON') o.el.setAttribute('aria-pressed', String(o === s)); });
-  G.forEach(({ garis, a, b }) => {
-    const nyala = a === s || b === s;
-    garis.classList.toggle('nyala', nyala);
-    if (b !== s) b.el.classList.toggle('terkait', nyala || b.el.dataset.id === induk && !id);
-    else b.el.classList.remove('terkait');
-  });
+  kini = s;
+  const { isi, href, label, tab } = s.el.dataset;
+  T.forEach((o) => o.el.setAttribute('aria-pressed', String(o === s)));
+  // nyalakan jalur dari logo sampai ke keahlian ini
+  G.forEach(({ garis }) => garis.classList.remove('nyala'));
+  for (let b = s; b !== S[0]; ) { const g = G.find((g) => g.b === b)!; g.garis.classList.add('nyala'); b = g.a; }
   $('#kt').textContent = s.el.textContent;
   $('#kd').textContent = isi!;
   tuju.href = href!; tuju.dataset.tab = tab ?? ''; tuju.textContent = label!;
+  if (!still) $('#baca').animate([{ opacity: .2, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 350, easing: 'cubic-bezier(.22,1,.36,1)' });
 };
 
-S.forEach((s) => {
+// pembaca layar hanya diberi tahu kalau pengunjung sendiri yang memilih
+const pakai = () => { dipakai = true; clearInterval(tur); $('#baca').setAttribute('aria-live', 'polite'); };
+$('#baca').addEventListener('pointerdown', pakai);
+$('#baca').addEventListener('focusin', pakai);
+wadah.addEventListener('focusin', pakai);
+
+T.forEach((s) => {
   const { el } = s;
-  if (el.tagName !== 'BUTTON') return;
   let awal: null | [number, number, number, number] = null, geser = false;
   el.onclick = () => {
     if (geser) { geser = false; return; }
-    pilih(s); bunyi('pop');
-    if (!still) $('.read').animate([{ opacity: .2, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 350, easing: 'cubic-bezier(.22,1,.36,1)' });
+    pakai(); pilih(s); bunyi('pop');
   };
-  el.onpointerdown = (e) => { if (e.button || still) return; geser = false; awal = [e.clientX, e.clientY, s.x, s.y]; el.setPointerCapture(e.pointerId); };
+  el.onpointerdown = (e) => { pakai(); if (e.button || still) return; geser = false; awal = [e.clientX, e.clientY, s.x, s.y]; el.setPointerCapture(e.pointerId); };
   el.onpointermove = (e) => {
     if (!awal) return;
     const dx = e.clientX - awal[0], dy = e.clientY - awal[1];
@@ -91,4 +101,4 @@ new ResizeObserver(ukur).observe(wadah);
 layarKecil.addEventListener('change', ukur);
 saatUkuranBerubah(ukur);
 ukur();
-pilih(S.find((s) => s.el.getAttribute('aria-pressed') === 'true')!);
+pilih(kini);
