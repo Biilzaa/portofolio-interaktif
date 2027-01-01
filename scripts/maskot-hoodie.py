@@ -3,7 +3,7 @@
 import sys, numpy as np, scipy.sparse as sp
 from scipy.sparse.linalg import spsolve
 from scipy.ndimage import gaussian_filter as G, binary_opening, label, distance_transform_edt as edt
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 SRC, OUT = sys.argv[1:3]; N = 1024
 A = np.asarray(Image.open(SRC).convert('RGBA')).astype(float)/255; Y, X = np.mgrid[:N,:N].astype(float)
 
@@ -95,7 +95,7 @@ kepala = (A[...,:3], al*k)
 leher = A[...,:3].copy(); q = kurva(rahang,False)
 for x in range(362,486):
     y = int(np.interp(x,q[:,0],q[:,1]))+5; leher[y-45:y,x] = leher[y:y+4,x].mean(0)
-la = np.maximum(simpan*(1-k), isi([(364,436),(372,425),(480,455),(484,500),(440,520),(375,490)],False)*np.clip(1-(1-k)*0,0,1)*(X>363)*(G(k,1)>.02))
+la = np.maximum(simpan*(1-k)*~((X<364)&(Y<440)), isi([(364,436),(372,425),(480,455),(484,500),(440,520),(375,490)],False)*np.clip(1-(1-k)*0,0,1)*(X>363)*(G(k,1)>.02))
 leher = np.where((k>.02)[...,None], G(leher,(3,3,0)), leher)
 badanL = susun(leher, la, C, a)
 utuh = susun(*kepala,*badanL)
@@ -104,11 +104,12 @@ img(*utuh).save(OUT+'/maskot-utuh.png')
 # tutup laptop dikosongkan, lambangnya digambar oleh website
 c,o = badanL; ys,xs = slice(725,796),slice(655,742); w = np.linspace(0,1,xs.stop-xs.start)[None,:,None]
 c[ys,xs] = c[ys,xs.start-3:xs.start].mean(1,keepdims=True)*(1-w)+c[ys,xs.stop:xs.stop+3].mean(1,keepdims=True)*w
-Q = .75; petak = Image.new('RGBA',(620,768))
+Q = 1; petak = Image.new('RGBA',(824,1024))  # ukuran penuh, supaya tajam di layar HP
 def premul(c,o,kotak):
     x0,y0,x1,y1 = kotak; p = np.dstack([c*o[...,None],o])[y0:y1,x0:x1]; u = (int((x1-x0)*Q),int((y1-y0)*Q))
     p = np.dstack([np.asarray(Image.fromarray(p[...,i].astype('float32')).resize(u,Image.LANCZOS)) for i in range(4)]); return img(p[...,:3]/np.maximum(p[...,3:],1e-3),np.clip(p[...,3],0,1))
-petak.paste(premul(*kepala,(236,40,660,500)),(4,4)); petak.paste(premul(c,o,(104,420,920,976)),(4,349))
-petak.save(OUT+'/maskot.webp',quality=76,method=6,alpha_quality=75)
+petak.paste(premul(*kepala,(236,40,660,500)),(4,4)); petak.paste(premul(c,o,(104,420,920,976)),(4,466))
+r_,g_,b_,a_ = petak.split(); petak = Image.merge('RGBA',(*Image.merge('RGB',(r_,g_,b_)).filter(ImageFilter.UnsharpMask(1.2,60,2)).split(),a_))
+petak.save(OUT+'/maskot.webp',quality=86,method=6,alpha_quality=90)
 ik = Image.new('RGBA',(460,460),(255,117,82,255)); ik.alpha_composite(img(*utuh).crop((214,40,674,500)))
 ik.resize((128,128),Image.LANCZOS).convert('RGB').save(OUT+'/ikon.webp',quality=82,method=6)

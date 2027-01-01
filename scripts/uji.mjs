@@ -45,7 +45,7 @@ const UJI = {
       const muat = await Promise.all(p.muat.map(async ([u, s]) => [u, await s])), kb = (f) => muat.filter(([u]) => f(u)).reduce((a, [, s]) => a + s, 0) / 1024;
       // jarak muat gambar lazy ditentukan Chrome dan berubah-ubah, jadi tidak dihitung wajib
       const lazy = await p.evaluate(() => [...document.querySelectorAll('img[loading=lazy]')].map((i) => new URL(i.currentSrc || i.src).pathname)), wajib = kb((u) => !lazy.includes(u));
-      ok(`muatan awal wajib ${n} < 150 KB`, wajib < 150 && kb((u) => /woff/.test(u)) > 60, `${wajib.toFixed(1)} KB, dengan gambar lazy ${kb(() => true).toFixed(1)} KB (HTML ${kb((u) => u === '/').toFixed(1)}, CSS ${kb((u) => /css/.test(u)).toFixed(1)}, JS ${kb((u) => /\.js/.test(u)).toFixed(1)}, font ${kb((u) => /woff/.test(u)).toFixed(1)}, gambar ${kb((u) => /webp/.test(u)).toFixed(1)}) ${p.muat.filter(([u]) => /webp/.test(u)).map(([u]) => u)}`);
+      ok(`muatan awal wajib ${n} < 180 KB`, wajib < 180 && kb((u) => /woff/.test(u)) > 60, `${wajib.toFixed(1)} KB, dengan gambar lazy ${kb(() => true).toFixed(1)} KB (HTML ${kb((u) => u === '/').toFixed(1)}, CSS ${kb((u) => /css/.test(u)).toFixed(1)}, JS ${kb((u) => /\.js/.test(u)).toFixed(1)}, font ${kb((u) => /woff/.test(u)).toFixed(1)}, gambar ${kb((u) => /webp/.test(u)).toFixed(1)}) ${p.muat.filter(([u]) => /webp/.test(u)).map(([u]) => u)}`);
       ok(`tanpa base64 gambar atau font ${n}`, !/data:(image\/webp|font)/.test(await p.content()));
     }));
   },
@@ -63,7 +63,7 @@ const UJI = {
     const [d, m, r] = await Promise.all([buka({ deviceScaleFactor: 2 }), buka(HP), buka({ reducedMotion: 'reduce' })]);
     await Promise.all([d, m, r].map((p) => p.waitForSelector('#maskot[data-gpu]')));
     const g = (p, k) => p.locator('#maskot').getAttribute(k);
-    ok('maskot HP DPR maks 2', +(await g(m, 'data-gpu')) <= 2, await g(m, 'data-gpu'));
+    ok('maskot HP tajam, DPR 2 sampai 3', +(await g(m, 'data-gpu')) >= 2, await g(m, 'data-gpu'));
     ok('maskot desktop DPR maks 2', +(await g(d, 'data-gpu')) <= 2, await g(d, 'data-gpu'));
     ok('maskot gerak dikurangi: tanpa loop', (await g(r, 'data-jalan')) === null);
     ok('gerak dikurangi: teks terbaca', await r.evaluate(() => [...document.querySelectorAll('#lit span')].every((s) => s.classList.contains('on'))));
